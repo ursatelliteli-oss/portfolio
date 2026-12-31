@@ -54,13 +54,15 @@
       book.style.setProperty('--cover-color',item.color);
       book.style.setProperty('--cover-ink',item.ink);
       const front = face('book-front');
-      const imprint = document.createElement('span');imprint.className='book-imprint';imprint.textContent='LS / PORTFOLIO';
+      const number=sources.indexOf(item);
+      front.classList.add('type-'+(number%3));
+      front.style.setProperty('--title-ratio',item.title.length>28?'.145':item.title.length>17?'.165':'.205');
       const title = document.createElement('span');title.className='book-title';title.textContent=item.title;
+      const art=document.createElement('span');art.className='book-art';
       const image = document.createElement('img');image.src=item.image;image.alt='';image.draggable=false;
-      const edition = document.createElement('span');edition.className='book-edition';edition.textContent='PROJECT / ' + String(sources.indexOf(item)+1).padStart(2,'0');
-      front.append(imprint,title,image,edition);
+      art.append(image);front.append(title,art);
       book.append(front,makeBack(item),face('book-spine book-spine-left',item.title),
-        face('book-pages'),face('book-top'),face('book-bottom'));
+        face('book-spine book-spine-right',item.title),face('book-pages'),face('book-top'),face('book-bottom'));
       return book;
     }
 
@@ -68,6 +70,36 @@
     dialog.className = 'book-dialog';
     dialog.setAttribute('aria-labelledby','book-dialog-title');
     document.body.append(dialog);
+    function makeOrnament(item) {
+      const ns='http://www.w3.org/2000/svg';
+      const svg=document.createElementNS(ns,'svg');
+      svg.setAttribute('viewBox','0 0 300 260');
+      svg.setAttribute('aria-hidden','true');svg.classList.add('spread-ornament');
+      const seed=sources.indexOf(item);
+      function shape(tag,attrs) {
+        const el=document.createElementNS(ns,tag);
+        Object.entries(attrs).forEach(([key,value])=>el.setAttribute(key,String(value)));
+        svg.append(el);
+      }
+      const common={fill:'none',stroke:'currentColor','stroke-width':1.5};
+      if(seed%3===0) {
+        for(let i=0;i<12;i++){
+          shape('ellipse',{...common,cx:150,cy:130,rx:34+i*8,ry:16+i*7,transform:'rotate('+(seed%2?1:-1)*i*6+' 150 130)'});
+        }
+        shape('circle',{cx:150,cy:130,r:9,fill:'currentColor'});
+      } else if(seed%3===1) {
+        for(let i=0;i<10;i++){
+          shape('circle',{...common,cx:95+i*12,cy:130,r:47+i*.8});
+        }
+        shape('circle',{cx:149,cy:130,r:7,fill:'currentColor'});
+      } else {
+        for(let i=0;i<13;i++){
+          const y=35+i*15, bend=35+(i%4)*7;
+          shape('path',{...common,d:'M 24 '+y+' H '+(82+i*3)+' Q '+(110+i*3)+' '+y+' '+(110+i*3)+' '+(y+bend)+' T 276 '+(y+bend-25)});
+        }
+      }
+      return svg;
+    }
     let returnFocus, openTimer;
     function openPreview(item, trigger) {
       returnFocus = trigger;
@@ -79,9 +111,15 @@
       const scene=document.createElement('div');scene.className='open-book-scene';
       const spread=document.createElement('div');spread.className='open-book';
       const left=document.createElement('div');left.className='spread-left';
+      left.style.setProperty('--project-color',item.color);
+      left.style.setProperty('--project-ink',item.ink);
       left.append(bi('span','spread-mark','Project notes','项目手记'));
+      const ornament=makeOrnament(item);left.append(ornament);
       const leftTitle=document.createElement('h3');leftTitle.textContent=item.title;left.append(leftTitle);
       const copy=document.createElement('div');copy.className='spread-right';
+      const mobileArt=ornament.cloneNode(true);mobileArt.classList.add('spread-mobile-art');
+      mobileArt.style.setProperty('--project-color',item.color);
+      mobileArt.style.setProperty('--project-ink',item.ink);copy.append(mobileArt);
       const label=bi('span','spread-mark','Project overview','项目概览');
       const title = document.createElement('h2');title.id='book-dialog-title';title.textContent=item.title;
       const note=window.caseNotes[item.key]||{};
@@ -127,7 +165,7 @@
       container.replaceChildren(stage,controls);
       if(replay) container.append(replay);
       container.classList.add(heroShelf?'books-mounted':'work-books');
-      let list=[], books=[], phase=0, target=null, pendingPreview=null, paused=motion.matches, width=0, lastIndex=-1;
+      let list=[], books=[], shadows=[], phase=0, target=null, pendingPreview=null, paused=motion.matches, width=0, lastIndex=-1;
       function setToggle() {
         const en=paused?'Play motion':'Pause motion', cn=paused?'播放动效':'暂停动效';
         toggle.dataset.en=en;toggle.dataset.zh=cn;toggle.textContent=zh()?cn:en;
@@ -136,10 +174,12 @@
       function index(){return list.length?wrap(Math.round(phase),list.length):0;}
       function update(nextList) {
         const key=list[index()] && list[index()].key;
-        list=nextList;books=[];stage.replaceChildren();lastIndex=-1;
+        list=nextList;books=[];shadows=[];stage.replaceChildren();lastIndex=-1;
         const at=list.findIndex(x=>x.key===key);phase=at>=0?at:0;target=null;pendingPreview=null;
         list.forEach(item=>{
           const book=makeBook(item);
+          const shadow=document.createElement('span');shadow.className='book-floor-shadow';shadow.setAttribute('aria-hidden','true');
+          stage.append(shadow);shadows.push(shadow);
           book.addEventListener('click',()=>selectBook(item,book));
           stage.append(book);books.push(book);
         });
@@ -147,21 +187,30 @@
       }
       function render() {
         if(!list.length || !width) return;
-        const bw=Math.min(heroShelf?190:220,Math.max(105,width*(heroShelf ? .22 : .19)));
-        const depth=Math.max(17,bw*.15), spacing=depth+Math.max(7,bw*.085);
+        const bw=Math.min(heroShelf?190:215,Math.max(100,width*(heroShelf ? .22 : .19)));
+        const depth=Math.max(17,bw*.16), spacing=depth*1.27;
         stage.style.setProperty('--bw',bw+'px');stage.style.setProperty('--depth',depth+'px');
         const n=list.length;
         books.forEach((book,i)=>{
-          const d=wrap(i-phase+n/2,n)-n/2, a=Math.abs(d), front=Math.exp(-a*2.7);
-          const side=Math.sign(d), x=d*spacing+side*bw*.56*(1-Math.exp(-a*2.3));
-          const angle=-side*86*(1-front), z=85*front, y=12*front-8*(1-front);
-          const edge=n>3?Math.min(n/2,Math.max(2.2,(width/2-bw*.3)/spacing-1.6)):n/2;
-          const opacity=Math.max(0,Math.min(1,(edge-a)/.55));
-          book.style.transform='translate(-50%,-50%) translate3d('+x+'px,'+y+'px,'+z+'px) rotateY('+angle+'deg)';
+          const d=wrap(i-phase+n/2,n)-n/2, a=Math.abs(d), front=Math.exp(-a*2.5);
+          const side=Math.sign(d), scale=1/(1+.19*a);
+          const binding=bw*.56*(1-Math.exp(-a*2.1));
+          const compact=spacing*Math.log(1+.19*a)/.19;
+          const spread=n>=6 ? Math.max(0,width*.43-bw*.56)*Math.log(1+.19*a)/Math.log(1+.19*n/2) : compact;
+          const x=side*(binding+compact*.3+spread*.7);
+          const angle=-side*84*(1-front), z=50*front-10*a, y=7*front-5*(1-front);
+          const margin=width/2-Math.abs(x)-depth*scale*.55;
+          const seam=Math.min(1,Math.max(0,(n/2-a)/.55));
+          const opacity=Math.max(0,Math.min(1,margin/(bw*.22)))*seam;
+          book.dataset.side=side>0?'right':'left';
+          book.style.transform='translate(-50%,-50%) translate3d('+x+'px,'+y+'px,'+z+'px) rotateY('+angle+'deg) scale('+scale+')';
           book.style.opacity=String(opacity);
           book.style.zIndex=String(100-Math.round(a*10));
           book.style.pointerEvents=opacity<.12?'none':'auto';
           book.tabIndex=opacity<.12?-1:0;
+          const shadow=shadows[i], floor=y+bw*1.34*scale/2+7*scale;
+          shadow.style.transform='translate(-50%,-50%) translate('+x+'px,'+floor+'px) scale('+scale+')';
+          shadow.style.opacity=String(opacity*(.55+.35*front));
         });
         const current=index();
         if(current!==lastIndex){
@@ -234,6 +283,11 @@
       views.append(button);return button;
     });
     works.querySelector('.works-head-tools').prepend(views);
+    sources.forEach(({card,href})=>{
+      card.addEventListener('click',event=>{
+        if(works.classList.contains('list-mode') && !event.target.closest('a,button')) location.href=href;
+      });
+    });
     let pending=false;
     const observer=new MutationObserver(()=>{
       if(!pending){pending=true;requestAnimationFrame(()=>{

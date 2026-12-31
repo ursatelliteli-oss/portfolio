@@ -8,7 +8,7 @@
     leaving = true;
     try { sessionStorage.setItem('li-intro-seen', '1'); } catch (_) {}
     document.body.classList.add('leaving');
-    setTimeout(() => location.replace('home.html?v=10' + location.hash), 460);
+    setTimeout(() => location.replace('home.html?v=12' + location.hash), 460);
   }
   document.querySelector('.opening-enter').addEventListener('click', e => {
     e.preventDefault();

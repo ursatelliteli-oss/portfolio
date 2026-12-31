@@ -43,32 +43,41 @@
     @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr) 240px;gap:24px}.hero h1{font-size:clamp(52px,6.5vw,84px)}.portrait-wrap{max-width:240px}.masonry{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}
     @media(max-width:640px){.hero h1{font-size:clamp(48px,13vw,82px)}.portrait-wrap{width:65%;max-width:250px;align-self:flex-end;margin:0 8px 12px 0}.masonry{grid-template-columns:1fr;gap:17px}.project-image{border-radius:13px}.contact-list{gap:16px}.works-head{align-items:flex-start;flex-direction:column;gap:12px}.works-head-tools{width:100%;justify-content:space-between}.to-top{right:16px;bottom:16px}}
   </style>
+  <link rel="stylesheet" href="portfolio-home.css">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
   <header class="topbar wrap">
     <a class="wordmark" href="#top" aria-label="Back to home"><span class="mark">LS</span><span>Li Sixuan</span></a>
-    <nav class="nav" aria-label="Main navigation"><a href="#about">About</a><a href="#works">Work</a><a href="#contact">Contact</a></nav>
+    <nav class="nav" aria-label="Main navigation"><a href="#about">About</a><a href="resume.html">CV</a><a href="#works">Work</a><a href="#contact">Contact</a></nav>
     <div class="header-tools"><div class="availability"><i></i> Based in Beijing</div></div>
   </header>
   <main id="top">
-    <section class="hero wrap">
+    <section class="hero intro-hero" aria-labelledby="home-title">
       <div class="hero-copy">
-        <div class="eyebrow reveal">Product designer · Beijing</div>
-        <h1 class="reveal"><span class="headline-line">Designing for</span><span class="headline-line">how we <em>feel,</em></span><span class="headline-line">live & connect.</span></h1>
-        <p class="intro reveal">Hello, I’m <strong>Li Sixuan</strong>, a product design student at Beijing Institute of Technology. I look for thoughtful connections between design, technology and lived experience.</p>
-        <div class="hero-actions reveal"><a class="button button-primary" href="#works"><span class="button-label">Explore work</span><span class="arrow">↘</span></a><a class="button button-quiet" href="#about"><span class="button-label">About me</span><span class="arrow">↗</span></a></div>
+        <div class="eyebrow reveal">Product design · Beijing</div>
+        <h1 id="home-title" class="reveal">Li Sixuan <em>·</em> 李思萱</h1>
+        <p class="intro reveal">Product design student at Beijing Institute of Technology, exploring interaction design, intelligent products and user research.</p>
+        <div class="hero-actions reveal"><a class="button button-primary" href="#works">Explore work <span class="arrow">↘</span></a><a class="button button-quiet" href="resume.html">View CV <span class="arrow">↗</span></a></div>
       </div>
-      <figure class="portrait-wrap"><img class="portrait" src="assets/sixuan-portrait.jpg" alt="Portrait of Li Sixuan"><span class="orbit" aria-hidden="true">S</span><figcaption class="portrait-caption"><span>Li Sixuan</span><span>2026 · Portfolio</span></figcaption></figure>
-      <div class="hero-foot"><span>Independent thinking, thoughtful making</span><span><i class="scroll-line"></i> Scroll to explore</span></div>
+      <div class="fan-gallery" role="region" aria-label="Project image gallery">
+        <div class="fan-stage">
+          <button class="fan-card" type="button" data-title="TimeClip" data-href="projects/timeclip.html" aria-label="Show TimeClip" aria-pressed="true" style="--x:-70%;--y:20%;--r:-16deg"><img src="assets/work-covers/timeclip.png" alt="TimeClip project cover" fetchpriority=high></button>
+          <button class="fan-card" type="button" data-title="Pet Loop" data-href="projects/petloop.html" aria-label="Show Pet Loop" aria-pressed="false" style="--x:-35%;--y:20%;--r:-8deg"><img src="assets/work-covers/petloop.jpg" alt="Pet Loop project cover" loading=lazy></button>
+          <button class="fan-card" type="button" data-title="Seth’s Trial" data-href="projects/selfless-trace.html" aria-label="Show Seth’s Trial" aria-pressed="false" style="--x:0%;--y:20%;--r:0deg"><img src="assets/work-covers/selfless-trace.jpg" alt="Seth’s Trial project cover" loading=lazy></button>
+          <button class="fan-card" type="button" data-title="CereboTune Serenity" data-href="projects/cerebotune-serenity.html" aria-label="Show CereboTune Serenity" aria-pressed="false" style="--x:35%;--y:20%;--r:8deg"><img src="assets/work-covers/cerebotune-serenity.jpg" alt="CereboTune Serenity project cover" loading=lazy></button>
+          <button class="fan-card" type="button" data-title="Eco-Crowns" data-href="projects/eco-crowns.html" aria-label="Show Eco-Crowns" aria-pressed="false" style="--x:70%;--y:20%;--r:16deg"><img src="assets/work-covers/eco-crowns.jpg" alt="Eco-Crowns project cover" loading=lazy></button>
+        </div>
+        <div class="gallery-controls"><button class="gallery-prev" type="button" aria-label="Previous project image">←</button><span class="gallery-status" aria-live="polite">01 / 05 · TimeClip</span><button class="gallery-next" type="button" aria-label="Next project image">→</button><a class="gallery-link" href="projects/timeclip.html">Open project ↗</a></div>
+      </div>
     </section>
     <section class="about" id="about"><div class="wrap">
       <div class="section-kicker reveal">01 — A little about me</div>
-      <div class="about-grid"><h2 class="reveal">Bridging design,<br><em>technology</em> &amp;<br>human insights.</h2><div class="about-text reveal">
+      <div class="about-grid"><div class="about-visual"><h2 class="reveal">Bridging design,<br><em>technology</em> &amp;<br>human insights.</h2><figure class="about-portrait"><img src="assets/sixuan-portrait.jpg" alt="Portrait of Li Sixuan" loading="lazy"><figcaption>Li Sixuan · Beijing</figcaption></figure></div><div class="about-text reveal">
         <p>I believe good design begins with listening. My focus spans <strong class="highlight">interaction design, intelligent products and user research</strong>—understanding needs in context and turning complexity into clear, tangible experiences.</p>
         <p>From family conversations to sustainable food and digital life, I look for new possibilities through interdisciplinary collaboration, bringing systems, services and products closer to everyday life.</p>
         <div class="meta-row"><div class="meta"><b>Education</b><span>Beijing Institute of Technology<br>Product Design · Intelligent Innovation</span></div><div class="meta"><b>Focus</b><span>Interaction<br>Intelligent products</span></div><div class="meta"><b>Practice</b><span>Research · Prototyping<br>Service systems</span></div></div>
-        <div class="about-actions"><a class="micro-button" href="李思萱CV.docx" download><span class="cv-label">Download CV</span><span class="arrow">↓</span></a><a class="micro-button" href="#contact"><span class="about-contact-label">Get in touch</span><span class="arrow">↗</span></a></div>
+        <div class="about-actions"><a class="micro-button" href="resume.html"><span>View online CV</span><span class="arrow">↗</span></a><a class="micro-button" href="李思萱CV.docx" download><span class="cv-label">Download CV</span><span class="arrow">↓</span></a><a class="micro-button" href="#contact"><span class="about-contact-label">Get in touch</span><span class="arrow">↗</span></a></div>
       </div></div>
     </div></section>
     <section class="works" id="works"><div class="wrap">
@@ -124,5 +133,6 @@
     document.documentElement.lang='en';
 
   </script>
+  <script src="portfolio-gallery.js" defer></script>
 </body>
 </html>

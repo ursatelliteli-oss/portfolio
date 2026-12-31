@@ -123,10 +123,8 @@
       const toggle = document.createElement('button');toggle.type='button';
       const swipeHint=bi('span','shelf-swipe-hint','↔  Swipe or use arrows','↔  左右滑动或点击箭头');
       controls.append(prev,count,next,preview,toggle,swipeHint);
-      const names=document.createElement('div');names.className='shelf-names';
-      names.setAttribute('aria-label','Project names / 项目名称');
       const replay = heroShelf && container.querySelector('.replay-intro');
-      container.replaceChildren(stage,controls,names);
+      container.replaceChildren(stage,controls);
       if(replay) container.append(replay);
       container.classList.add(heroShelf?'books-mounted':'work-books');
       let list=[], books=[], phase=0, target=null, pendingPreview=null, paused=motion.matches, width=0, lastIndex=-1;
@@ -138,13 +136,10 @@
       function index(){return list.length?wrap(Math.round(phase),list.length):0;}
       function update(nextList) {
         const key=list[index()] && list[index()].key;
-        list=nextList;books=[];stage.replaceChildren();names.replaceChildren();lastIndex=-1;
+        list=nextList;books=[];stage.replaceChildren();lastIndex=-1;
         const at=list.findIndex(x=>x.key===key);phase=at>=0?at:0;target=null;pendingPreview=null;
         list.forEach(item=>{
           const book=makeBook(item);
-          const name=document.createElement('button');name.type='button';name.textContent=item.title;
-          name.addEventListener('click',()=>selectBook(item,name));
-          names.append(name);
           book.addEventListener('click',()=>selectBook(item,book));
           stage.append(book);books.push(book);
         });
@@ -172,7 +167,6 @@
         if(current!==lastIndex){
           lastIndex=current;
           count.textContent=String(current+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')+' · '+list[current].title;
-          [...names.children].forEach((name,i)=>name.setAttribute('aria-current',i===current?'true':'false'));
         }
       }
       function selectBook(item,trigger) {
@@ -228,6 +222,18 @@
     masonry.before(shelf);
     const workShelf = mountShelf(shelf,sources.filter(x=>!x.card.hidden),false);
     works.classList.add('books-ready');
+    const views=document.createElement('div');views.className='work-view-switch';
+    views.setAttribute('role','group');views.setAttribute('aria-label','Project display / 项目展示方式');
+    const viewButtons=[['books','Books','书本'],['list','List','列表']].map(([mode,en,cn])=>{
+      const button=bi('button','work-view-button',en,cn);button.type='button';
+      button.setAttribute('aria-pressed',String(mode==='books'));
+      button.addEventListener('click',()=>{
+        works.classList.toggle('list-mode',mode==='list');
+        viewButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      });
+      views.append(button);return button;
+    });
+    works.querySelector('.works-head-tools').prepend(views);
     let pending=false;
     const observer=new MutationObserver(()=>{
       if(!pending){pending=true;requestAnimationFrame(()=>{

@@ -1,39 +1,106 @@
 (() => {
-  const descriptions = {
-    'kidulting': ['An interactive family game that opens up conversations between parents and children.', '通过角色扮演与互动故事，促进亲子之间的情感沟通。'],
-    'planetary-diet': ['A service design experience making the environmental impact of everyday food choices visible.', '以服务设计呈现日常饮食选择对环境的影响。'],
-    'blue-algorithm': ['A speculative system exploring AI, water allocation and social equity.', '探索 AI、水资源分配与社会公平的思辨设计系统。'],
-    'digital-hoarding': ['A visual investigation of digital accumulation, memory and identity.', '通过视觉研究探讨数字囤积、记忆与身份。'],
-    'selfless-trace': ['A VR detective narrative combining psychological storytelling and spatial puzzles.', '结合心理叙事与空间解谜的 VR 侦探游戏。'],
-    'petloop': ['A connected wearable, desktop robot and app for remote human–pet companionship.', '连接穿戴设备、桌面机器人与 App 的远程人宠陪伴系统。'],
-    'eco-crowns': ['A transformable camping vehicle concept designed for shared outdoor experiences.', '面向共享户外体验的可变形露营车设计概念。'],
-    'aegis-circle': ['A mobile experience supporting family health and everyday care.', '支持家庭健康与日常照护的移动端体验。'],
-    'free-harness': ['A product design exploration of mobility and comfort for pets.', '探索宠物移动与舒适体验的产品设计。'],
-    'longchi-umbrella': ['A home object concept focused on umbrella storage and daily use.', '围绕雨伞收纳与日常使用的家居产品概念。'],
-    'cerebotune-serenity': ['An interactive EEG music therapy experience connecting feedback and interface design.', '结合脑电反馈与界面设计的音乐疗法交互体验。'],
-    'targeting-x-bionic': ['A brand research project exploring sports technology and positioning.', '探索运动科技与品牌定位的研究项目。'],
-    'timeclip': ['A tactile food storage time clip designed with visually impaired users in mind.', '面向视障用户设计的触觉食品存放时间记录夹。']
+  const bi = (tag, cls, en, zh) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    el.dataset.en = en || '';
+    el.dataset.zh = zh || en || '';
+    el.textContent = en || '';
+    return el;
   };
   document.querySelectorAll('.project').forEach((card, i) => {
-    const key = card.getAttribute('href').split('/').pop().replace('.html','');
-    const info = card.querySelector('.project-info');
-    if (!info) return;
-    const [en, zh] = descriptions[key] || ['', ''];
-    const description = document.createElement('p');
-    description.className = 'project-summary';
-    description.dataset.en = en;
-    description.dataset.zh = zh;
-    description.textContent = en;
-    const action = document.createElement('span');
-    action.className = 'project-action';
-    action.dataset.en = 'View project ↗';
-    action.dataset.zh = '查看项目 ↗';
-    action.textContent = 'View project ↗';
-    info.querySelector('div').append(description, action);
+    const href = card.dataset.href;
+    if (!href) return;
+    const key = href.split('/').pop().replace('.html','');
+    const note = window.caseNotes && window.caseNotes[key];
+    if (!note) return;
+    const image = card.querySelector('.project-image');
+    const title = card.querySelector('h3');
+    const category = card.querySelector('.project-info p');
+    const heading = document.createElement('div');
+    heading.className = 'case-heading';
     const number = document.createElement('span');
-    number.className = 'project-number';
-    number.setAttribute('aria-hidden','true');
+    number.className = 'case-number';
     number.textContent = String(i + 1).padStart(2,'0');
-    info.append(number);
+    const headingCopy = document.createElement('div');
+    headingCopy.append(title, category);
+    heading.append(headingCopy, number);
+    const overview = document.createElement('div');
+    overview.className = 'case-overview';
+    const imageLink = document.createElement('a');
+    imageLink.className = 'case-image-link';
+    imageLink.href = href;
+    imageLink.setAttribute('aria-label', 'Read ' + note.name);
+    imageLink.append(image);
+    const intro = document.createElement('div');
+    intro.className = 'case-intro';
+    intro.append(
+      bi('span','case-label','Project overview','项目概览'),
+      bi('p','case-description',note.intro,note.introZh)
+    );
+    overview.append(imageLink, intro);
+    const facts = document.createElement('div');
+    facts.className = 'case-facts';
+    for (const [label, labelZh, en, zh] of [
+      ['My contribution','设计贡献',note.role,note.roleZh],
+      ['Outcome','项目成果',note.outcome,note.outcomeZh]
+    ]) {
+      const item = document.createElement('div');
+      item.append(bi('span','case-label',label,labelZh), bi('p','',en,zh));
+      facts.append(item);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'case-actions';
+    const read = bi('a','case-read','Read case study ↗','深入阅读项目 ↗');
+    read.href = href;
+    const details = document.createElement('details');
+    details.className = 'case-process';
+    details.append(
+      bi('summary','','Process notes +','设计过程 +'),
+      bi('p','',note.context,note.contextZh)
+    );
+    actions.append(read, details);
+    card.replaceChildren(heading, overview, facts, actions);
   });
+
+  const nav = document.createElement('nav');
+  nav.className = 'section-directory';
+  nav.setAttribute('aria-label','Page sections');
+  const sections = [
+    ['about','CV','简历'],
+    ['works','Work','作品'],
+    ['contact','Contact','联系']
+  ];
+  sections.forEach(([id,en,zh],i) => {
+    const a = document.createElement('a');
+    a.href = '#' + id;
+    a.setAttribute('aria-label', String(i+1).padStart(2,'0') + ' · ' + en + ' / ' + zh);
+    const number = document.createElement('span');
+    number.className = 'directory-number';
+    number.textContent = String(i+1).padStart(2,'0');
+    a.append(number, bi('span','directory-label',en,zh));
+    nav.append(a);
+  });
+  document.body.append(nav);
+  const links = [...nav.querySelectorAll('a')];
+  function updateDirectory() {
+    const marker = window.innerHeight * .38;
+    let active = -1;
+    sections.forEach(([id],i) => {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= marker) active = i;
+    });
+    links.forEach((a,i) => {
+      if (i === active) a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  let scheduled = false;
+  window.addEventListener('scroll', () => {
+    if (!scheduled) {
+      scheduled = true;
+      requestAnimationFrame(() => { updateDirectory(); scheduled = false; });
+    }
+  }, {passive:true});
+  window.addEventListener('resize', updateDirectory);
+  updateDirectory();
 })();

@@ -34,6 +34,16 @@
       if (text) { const t=document.createElement('span');t.textContent=text;el.append(t); }
       return el;
     }
+    function makeBack(item) {
+      const back = face('book-back');
+      const mark = document.createElement('span');mark.className='back-mark';mark.textContent='LS / PORTFOLIO';
+      const title = document.createElement('span');title.className='back-title';title.textContent=item.title;
+      const line = document.createElement('span');line.className='back-line';
+      const note=window.caseNotes[item.key]||{};
+      line.textContent=zh()?(note.lineZh||item.title):(note.line||item.title);
+      back.append(mark,title,line);
+      return back;
+    }
     function makeBook(item, preview = false) {
       const book = document.createElement(preview ? 'div' : 'button');
       book.className = preview ? 'preview-book' : 'book-item';
@@ -49,8 +59,8 @@
       const image = document.createElement('img');image.src=item.image;image.alt='';image.draggable=false;
       const edition = document.createElement('span');edition.className='book-edition';edition.textContent='PROJECT / ' + String(sources.indexOf(item)+1).padStart(2,'0');
       front.append(imprint,title,image,edition);
-      book.append(front,face('book-back'),face('book-spine book-spine-left',item.title),
-        face('book-spine book-spine-right',item.title),face('book-pages'),face('book-top'),face('book-bottom'));
+      book.append(front,makeBack(item),face('book-spine book-spine-left',item.title),
+        face('book-pages'),face('book-top'),face('book-bottom'));
       return book;
     }
 
@@ -58,42 +68,46 @@
     dialog.className = 'book-dialog';
     dialog.setAttribute('aria-labelledby','book-dialog-title');
     document.body.append(dialog);
-    let returnFocus;
+    let returnFocus, openTimer;
     function openPreview(item, trigger) {
       returnFocus = trigger;
+      clearTimeout(openTimer);
       const close = document.createElement('button');
       close.type='button';close.className='book-dialog-close';close.textContent='×';
       close.setAttribute('aria-label','Close / 关闭');
       close.addEventListener('click',() => dialog.close());
-      const inner = document.createElement('div');inner.className='book-dialog-inner';
-      const visual = document.createElement('div');visual.className='book-dialog-visual';
-      const book = makeBook(item,true);
-      book.tabIndex=0;book.setAttribute('aria-label','Rotate book with arrow keys / 使用方向键旋转');
-      const hint = bi('span','book-drag-hint','Drag to rotate','拖动旋转');
-      visual.append(book,hint);
-      const copy = document.createElement('div');copy.className='book-dialog-copy';
-      const label = bi('span','case-label','Project edition','项目册');
+      const scene=document.createElement('div');scene.className='open-book-scene';
+      const spread=document.createElement('div');spread.className='open-book';
+      const left=document.createElement('div');left.className='spread-left';
+      left.append(bi('span','spread-mark','Project notes','项目手记'));
+      const leftTitle=document.createElement('h3');leftTitle.textContent=item.title;left.append(leftTitle);
+      const copy=document.createElement('div');copy.className='spread-right';
+      const label=bi('span','spread-mark','Project overview','项目概览');
       const title = document.createElement('h2');title.id='book-dialog-title';title.textContent=item.title;
+      const note=window.caseNotes[item.key]||{};
+      const intro=bi('p','spread-intro',note.intro||note.line||'',note.introZh||note.lineZh||'');
       const tags = document.createElement('div');tags.className='case-tags';
       const en = item.tags.split(' · '), cn = item.tagsZh.split(' · ');
       en.slice(0,3).forEach((tag,i) => tags.append(bi('span','case-tag',tag,cn[i] || tag)));
       const enter = bi('a','book-enter','Enter project ↗','进入项目详情 ↗');enter.href=item.href;
-      copy.append(label,title,tags,enter);
-      inner.append(visual,copy);dialog.replaceChildren(close,inner);
-      let tilt=-14, dragging=false, last=0;
-      const turn = value => {tilt=Math.max(-65,Math.min(65,value));book.style.setProperty('--tilt',tilt+'deg');};
-      book.addEventListener('pointerdown',e => {dragging=true;last=e.clientX;book.setPointerCapture(e.pointerId);});
-      book.addEventListener('pointermove',e => {if(dragging){turn(tilt+(e.clientX-last)*.55);last=e.clientX;}});
-      const stop = () => {dragging=false;};
-      book.addEventListener('pointerup',stop);book.addEventListener('pointercancel',stop);
-      book.addEventListener('keydown',e => {
-        if(e.key==='ArrowLeft' || e.key==='ArrowRight'){e.preventDefault();turn(tilt+(e.key==='ArrowRight'?10:-10));}
-      });
+      copy.append(label,title,intro,tags,enter);
+      const cover=document.createElement('div');cover.className='opening-cover';
+      const front=document.createElement('div');front.className='opening-front';
+      const book=makeBook(item,true);book.className='opening-book-face';
+      book.style.setProperty('--depth','18px');front.append(book);
+      const inside=document.createElement('div');inside.className='opening-inside';
+      const mark=document.createElement('span');mark.textContent='LS / PORTFOLIO';inside.append(mark);
+      cover.append(front,inside);spread.append(left,copy,cover);scene.append(spread);
+      dialog.replaceChildren(close,scene);
+      dialog.classList.remove('is-opening');
       document.body.classList.add('book-dialog-open');
       dialog.showModal();close.focus();
+      const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?0:650;
+      openTimer=setTimeout(()=>{if(dialog.open)dialog.classList.add('is-opening');},delay);
     }
     dialog.addEventListener('click',e => {if(e.target===dialog) dialog.close();});
     dialog.addEventListener('close',() => {
+      clearTimeout(openTimer);
       document.body.classList.remove('book-dialog-open');
       if(returnFocus && returnFocus.isConnected) returnFocus.focus({preventScroll:true});
     });
@@ -104,15 +118,18 @@
       const controls = document.createElement('div');controls.className='book-controls';
       const prev = document.createElement('button');prev.type='button';prev.textContent='←';prev.setAttribute('aria-label','Previous / 上一本');
       const next = document.createElement('button');next.type='button';next.textContent='→';next.setAttribute('aria-label','Next / 下一本');
-      const count = document.createElement('span');count.className='book-count';count.setAttribute('aria-live','off');
+      const count = document.createElement('button');count.type='button';count.className='book-count';count.setAttribute('aria-label','Open current project / 打开当前项目');
       const preview = bi('button','book-primary','Preview cover ↗','预览封面 ↗');preview.type='button';
       const toggle = document.createElement('button');toggle.type='button';
-      controls.append(prev,count,next,preview,toggle);
+      const swipeHint=bi('span','shelf-swipe-hint','↔  Swipe or use arrows','↔  左右滑动或点击箭头');
+      controls.append(prev,count,next,preview,toggle,swipeHint);
+      const names=document.createElement('div');names.className='shelf-names';
+      names.setAttribute('aria-label','Project names / 项目名称');
       const replay = heroShelf && container.querySelector('.replay-intro');
-      container.replaceChildren(stage,controls);
+      container.replaceChildren(stage,controls,names);
       if(replay) container.append(replay);
       container.classList.add(heroShelf?'books-mounted':'work-books');
-      let list=[], books=[], phase=0, target=null, paused=motion.matches, width=0, lastIndex=-1;
+      let list=[], books=[], phase=0, target=null, pendingPreview=null, paused=motion.matches, width=0, lastIndex=-1;
       function setToggle() {
         const en=paused?'Play motion':'Pause motion', cn=paused?'播放动效':'暂停动效';
         toggle.dataset.en=en;toggle.dataset.zh=cn;toggle.textContent=zh()?cn:en;
@@ -121,11 +138,14 @@
       function index(){return list.length?wrap(Math.round(phase),list.length):0;}
       function update(nextList) {
         const key=list[index()] && list[index()].key;
-        list=nextList;books=[];stage.replaceChildren();lastIndex=-1;
-        const at=list.findIndex(x=>x.key===key);phase=at>=0?at:0;target=null;
+        list=nextList;books=[];stage.replaceChildren();names.replaceChildren();lastIndex=-1;
+        const at=list.findIndex(x=>x.key===key);phase=at>=0?at:0;target=null;pendingPreview=null;
         list.forEach(item=>{
           const book=makeBook(item);
-          book.addEventListener('click',()=>openPreview(item,book));
+          const name=document.createElement('button');name.type='button';name.textContent=item.title;
+          name.addEventListener('click',()=>selectBook(item,name));
+          names.append(name);
+          book.addEventListener('click',()=>selectBook(item,book));
           stage.append(book);books.push(book);
         });
         width=stage.clientWidth;render();
@@ -143,7 +163,6 @@
           const edge=n>3?Math.min(n/2,Math.max(2.2,(width/2-bw*.3)/spacing-1.6)):n/2;
           const opacity=Math.max(0,Math.min(1,(edge-a)/.55));
           book.style.transform='translate(-50%,-50%) translate3d('+x+'px,'+y+'px,'+z+'px) rotateY('+angle+'deg)';
-          book.dataset.side=side>0?'right':'left';
           book.style.opacity=String(opacity);
           book.style.zIndex=String(100-Math.round(a*10));
           book.style.pointerEvents=opacity<.12?'none':'auto';
@@ -153,15 +172,26 @@
         if(current!==lastIndex){
           lastIndex=current;
           count.textContent=String(current+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')+' · '+list[current].title;
+          [...names.children].forEach((name,i)=>name.setAttribute('aria-current',i===current?'true':'false'));
         }
+      }
+      function selectBook(item,trigger) {
+        const i=list.indexOf(item);
+        if(i<0) return;
+        const n=list.length;
+        target=phase+wrap(i-phase+n/2,n)-n/2;
+        pendingPreview=()=>openPreview(item,trigger);
+        if(motion.matches){phase=target;target=null;render();const open=pendingPreview;pendingPreview=null;open();}
       }
       function move(delta) {
         if(!list.length) return;
+        pendingPreview=null;
         target=(target===null?Math.round(phase):target)+delta;
         if(motion.matches){phase=target;target=null;render();}
       }
       prev.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
-      preview.addEventListener('click',()=>{if(list.length)openPreview(list[index()],preview);});
+      preview.addEventListener('click',()=>{if(list.length)selectBook(list[index()],preview);});
+      count.addEventListener('click',()=>{if(list.length)selectBook(list[index()],count);});
       toggle.addEventListener('click',()=>{paused=!paused;setToggle();});
       container.addEventListener('keydown',e=>{
         if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}
@@ -182,7 +212,10 @@
         if(!paused && target===null && list.length>1) phase+=dt/7;
         else if(target!==null){
           phase+=(target-phase)*Math.min(1,dt*2.8);
-          if(Math.abs(target-phase)<.003){phase=target;target=null;}
+          if(Math.abs(target-phase)<.003){
+            phase=target;target=null;
+            if(pendingPreview){const open=pendingPreview;pendingPreview=null;render();open();}
+          }
         }
         render();requestAnimationFrame(tick);
       }

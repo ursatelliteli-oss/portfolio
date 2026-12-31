@@ -45,3 +45,9 @@ if(project){
   const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.06});document.querySelectorAll('.spread').forEach(el=>observer.observe(el));
 }else{document.querySelector('main').innerHTML='<div class="wrap"><h1>Project not found.</h1><a href="../index.html#works">Back to works</a></div>';}
 function openSpread(source){if(window.projectExperience){window.projectExperience.openSpread(source)}else{window.open(source.src,'_blank','noopener')}}
+// Load the shared language control after the project has rendered.
+if (document.currentScript && document.currentScript.src) {
+  const languageScript = document.createElement('script');
+  languageScript.src = new URL('site-language.js', document.currentScript.src).href;
+  document.body.append(languageScript);
+}

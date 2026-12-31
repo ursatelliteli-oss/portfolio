@@ -1,40 +1,27 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Arial,"Microsoft YaHei",sans-serif}
 body.intro-page{background:#f5f3ee;color:#10110f;overflow:hidden}
-.opening{height:100svh;min-height:300px;display:grid;grid-template-columns:29% 71%;padding:5.3vh 3.3vw 4.5vh 0;overflow:hidden}
-.opening-side{display:flex;align-items:flex-end;justify-content:flex-end;padding:0 2.2vw 1vh 0}
+.opening{height:100svh;min-height:300px;display:grid;grid-template-columns:32% 68%;padding:5.3vh 3.3vw 4.5vh 0;overflow:hidden}
+.opening-side{display:flex;align-items:flex-end;justify-content:flex-end;padding:0 2vw 1vh 0;transition:opacity .45s,transform .45s}
 .opening-enter{display:flex;flex-direction:column;align-items:center;color:#090a09;text-decoration:none;gap:12px}
 .opening-enter svg{display:block;width:clamp(55px,15vw,260px);height:auto;transition:transform .3s cubic-bezier(.2,.75,.25,1)}
 .opening-enter:hover svg{transform:translate(5px,5px)}
 .opening-enter span{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
 .opening-panel{position:relative;overflow:hidden;isolation:isolate;container-type:inline-size;background:#1036ff;border-radius:clamp(24px,4vw,76px);color:#fff;transition:opacity .45s,transform .45s cubic-bezier(.2,.75,.25,1)}
-.opening-name{position:absolute;z-index:3;top:0;left:8%;display:flex;gap:clamp(14px,3cqw,48px);pointer-events:none}
-.name-drop{display:flex;flex-direction:column;align-items:center;transform-origin:top center}
-.name-drop i{display:block;width:1px;height:clamp(48px,13cqw,170px);background:#fff}
-.name-drop b{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:clamp(26px,8cqw,110px);line-height:1.15;font-weight:700}
-.letter-pile{position:absolute;inset:0;overflow:hidden}
-.pile-letter{position:absolute;left:var(--x);top:var(--y);font-family:"Arial Black",Impact,Arial,sans-serif;font-weight:900;font-size:clamp(70px,23cqw,320px);line-height:.8;letter-spacing:-.1em;transform:translate(-50%,-50%) rotate(var(--r));transform-origin:center;user-select:none}
-.opening-year{position:absolute;left:5%;bottom:1.5%;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:clamp(22px,6cqw,85px);line-height:1;z-index:2}
-.playing .pile-letter{animation:letter-drop .85s both;animation-delay:calc(.14s + var(--i) * .24s)}
-.playing .name-drop{animation:name-fall 1.2s both;animation-delay:calc(2.8s + var(--i) * .18s)}
+.letter-pile{position:absolute;right:0;bottom:0;width:min(60.33%,calc(90.2svh * 1.0439));aspect-ratio:666/638}
+.pile-letter{position:absolute;left:var(--x);top:var(--y);width:var(--w);line-height:0;transform-origin:center bottom;user-select:none}
+.pile-letter svg{display:block;width:100%;height:auto;overflow:visible}
+.opening-year{position:absolute;left:5%;bottom:1.5%;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:clamp(22px,6cqw,85px);line-height:1}
+.playing .pile-letter{animation:letter-drop .8s both cubic-bezier(.32,.02,.68,1);animation-delay:calc(.1s + var(--i) * .19s)}
 .playing .opening-year,.playing .opening-side{animation:appear .65s both}
 .leaving .opening-panel,.leaving .opening-side{opacity:0;transform:translateY(-12px)}
 .leaving .opening-side{animation:none}
-.opening-side{transition:opacity .45s,transform .45s}
 @keyframes letter-drop{
-  0%{opacity:0;transform:translate(-50%,calc(-50% - 110vh)) rotate(calc(var(--r) - 35deg))}
-  8%{opacity:1}
-  61%{transform:translate(-50%,-50%) rotate(var(--r))}
-  75%{transform:translate(-50%,calc(-50% - 3cqw)) rotate(calc(var(--r) + 8deg))}
-  89%{transform:translate(-50%,calc(-50% + .4cqw)) rotate(calc(var(--r) - 2deg))}
-  100%{opacity:1;transform:translate(-50%,-50%) rotate(var(--r))}
-}
-@keyframes name-fall{
-  0%{opacity:0;transform:translateY(-75vh) rotate(-5deg)}
-  12%{opacity:1}
-  64%{transform:translateY(0) rotate(3deg)}
-  77%{transform:translateY(-9px) rotate(-2deg)}
-  90%{transform:translateY(3px) rotate(1deg)}
+  0%{opacity:0;transform:translateY(-110vh) rotate(-13deg)}
+  7%{opacity:1}
+  65%{transform:translateY(0) rotate(0)}
+  78%{transform:translateY(-9%) rotate(3deg)}
+  91%{transform:translateY(1%) rotate(-1deg)}
   100%{opacity:1;transform:translateY(0) rotate(0)}
 }
 @keyframes appear{from{opacity:0}to{opacity:1}}
@@ -44,8 +31,6 @@ body.intro-page{background:#f5f3ee;color:#10110f;overflow:hidden}
  .opening-side{grid-row:2;padding:0;justify-content:flex-start}
  .opening-enter{flex-direction:row;gap:10px}
  .opening-enter svg{width:38px}
- .pile-letter{font-size:25cqw}
- .opening-name{left:7%}
- .name-drop i{height:16cqw}
+ .letter-pile{width:94%}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

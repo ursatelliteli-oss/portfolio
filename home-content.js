@@ -7,69 +7,35 @@
     el.textContent = en || '';
     return el;
   };
-  document.querySelectorAll('.project').forEach((card, i) => {
+  document.querySelectorAll('.project').forEach(card => {
     const href = card.dataset.href;
     if (!href) return;
-    const key = href.split('/').pop().replace('.html','');
-    const note = window.caseNotes && window.caseNotes[key];
+    const note = window.caseNotes && window.caseNotes[href.split('/').pop().replace('.html','')];
     if (!note) return;
     const image = card.querySelector('.project-image');
     const title = card.querySelector('h3');
-    const category = card.querySelector('.project-info p');
-    const heading = document.createElement('div');
-    heading.className = 'case-heading';
-    const number = document.createElement('span');
-    number.className = 'case-number';
-    number.textContent = String(i + 1).padStart(2,'0');
-    const headingCopy = document.createElement('div');
-    headingCopy.append(title, category);
-    heading.append(headingCopy, number);
-    const overview = document.createElement('div');
-    overview.className = 'case-overview';
-    const imageLink = document.createElement('a');
-    imageLink.className = 'case-image-link';
-    imageLink.href = href;
-    imageLink.setAttribute('aria-label', 'Read ' + note.name);
-    imageLink.append(image);
-    const intro = document.createElement('div');
-    intro.className = 'case-intro';
-    intro.append(
-      bi('span','case-label','Project overview','项目概览'),
-      bi('p','case-description',note.intro,note.introZh)
-    );
-    overview.append(imageLink, intro);
-    const facts = document.createElement('div');
-    facts.className = 'case-facts';
-    for (const [label, labelZh, en, zh] of [
-      ['My contribution','设计贡献',note.role,note.roleZh],
-      ['Outcome','项目成果',note.outcome,note.outcomeZh]
-    ]) {
-      const item = document.createElement('div');
-      item.append(bi('span','case-label',label,labelZh), bi('p','',en,zh));
-      facts.append(item);
-    }
-    const actions = document.createElement('div');
-    actions.className = 'case-actions';
+    const cover = document.createElement('a');
+    cover.className = 'case-cover';
+    cover.href = href;
+    cover.setAttribute('aria-label', 'Read ' + note.name);
+    cover.append(image);
+    const body = document.createElement('div');
+    body.className = 'case-body';
+    const tags = document.createElement('div');
+    tags.className = 'case-tags';
+    const enTags = (note.meta || '').split(' · ').slice(0,3);
+    const zhTags = (note.metaZh || note.meta || '').split(' · ').slice(0,3);
+    enTags.forEach((tag,i) => tags.append(bi('span','case-tag',tag,zhTags[i] || tag)));
     const read = bi('a','case-read','Read case study ↗','深入阅读项目 ↗');
     read.href = href;
-    const details = document.createElement('details');
-    details.className = 'case-process';
-    details.append(
-      bi('summary','','Process notes +','设计过程 +'),
-      bi('p','',note.context,note.contextZh)
-    );
-    actions.append(read, details);
-    card.replaceChildren(heading, overview, facts, actions);
+    body.append(title, tags, read);
+    card.replaceChildren(cover, body);
   });
 
   const nav = document.createElement('nav');
   nav.className = 'section-directory';
   nav.setAttribute('aria-label','Page sections');
-  const sections = [
-    ['about','CV','简历'],
-    ['works','Work','作品'],
-    ['contact','Contact','联系']
-  ];
+  const sections = [['about','CV','简历'], ['works','Work','作品'], ['contact','Contact','联系']];
   sections.forEach(([id,en,zh],i) => {
     const a = document.createElement('a');
     a.href = '#' + id;
@@ -89,6 +55,7 @@
       const el = document.getElementById(id);
       if (el && el.getBoundingClientRect().top <= marker) active = i;
     });
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8) active = 2;
     links.forEach((a,i) => {
       if (i === active) a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
@@ -102,5 +69,9 @@
     }
   }, {passive:true});
   window.addEventListener('resize', updateDirectory);
+  nav.addEventListener('click', e => {
+    const link = e.target.closest('a');
+    if (link) links.forEach(a => a === link ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'));
+  });
   updateDirectory();
 })();

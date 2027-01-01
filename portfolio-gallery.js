@@ -81,6 +81,63 @@
       if(returnFocus && returnFocus.isConnected) returnFocus.focus({preventScroll:true});
     });
 
+    const postcardDialog=document.createElement('dialog');
+    postcardDialog.className='postcard-dialog';
+    postcardDialog.setAttribute('aria-labelledby','postcard-title');
+    document.body.append(postcardDialog);
+    const projectDates={
+      timeclip:'2026.04 – 2026.05',
+      petloop:'2026.03 – 2026.06',
+      'selfless-trace':'2025.12 – 2026.01'
+    };
+    let postcardTrigger=null,flipTimer=0;
+    function openPostcard(item,trigger){
+      postcardTrigger=trigger;
+      const note=window.caseNotes[item.key]||{};
+      const close=document.createElement('button');close.type='button';close.className='postcard-close';
+      close.textContent='×';close.setAttribute('aria-label','Close / 关闭');
+      close.addEventListener('click',()=>postcardDialog.close());
+      const layout=document.createElement('div');layout.className='postcard-layout';
+      const scene=document.createElement('div');scene.className='postcard-scene';
+      scene.style.setProperty('--postcard-ratio',item.key==='timeclip'?'1.7778':item.key==='eco-crowns'?'1.4136':'1.415');
+      const flipper=document.createElement('div');flipper.className='postcard-flipper';
+      const front=document.createElement('div');front.className='postcard-face postcard-front';
+      const img=document.createElement('img');
+      const thumbnail=trigger.querySelector('img');
+      img.src=thumbnail?.currentSrc||thumbnail?.src||item.originalImage;
+      img.alt=item.title;img.decoding='async';front.append(img);
+      const back=document.createElement('div');back.className='postcard-face postcard-back';
+      const backImage=document.createElement('img');backImage.src=img.src;backImage.alt='';backImage.decoding='async';
+      back.append(backImage);
+      const backLabel=document.createElement('span');backLabel.className='postcard-back-label';backLabel.textContent=item.title;
+      back.append(backLabel);flipper.append(front,back);scene.append(flipper);
+      const info=document.createElement('div');info.className='postcard-info';
+      const title=document.createElement('h2');title.id='postcard-title';title.textContent=item.title;
+      const date=document.createElement('p');date.className='postcard-date';
+      const dateText=projectDates[item.key]||(zh()?'时间未注明':'Date not specified');
+      date.textContent=dateText;
+      const description=document.createElement('p');description.className='postcard-description';
+      description.textContent=(zh()?note.introZh:note.intro)||note.line||'';
+      const link=document.createElement('a');link.className='postcard-link';link.href=item.href;
+      const linkText=bi('span','','View project details','查看项目详情');
+      const arrow=document.createElement('span');arrow.className='postcard-arrow';arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');
+      link.append(linkText,arrow);info.append(title,date,description,link);layout.append(scene,info);
+      postcardDialog.replaceChildren(close,layout);
+      postcardDialog.classList.remove('is-flipped');
+      postcardDialog.showModal();close.focus();
+      // Keep both faces painted while the single composited surface turns.
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(!postcardDialog.open)return;
+        flipper.classList.add('is-animating');postcardDialog.classList.add('is-flipped');
+        clearTimeout(flipTimer);flipTimer=setTimeout(()=>flipper.classList.remove('is-animating'),750);
+      }));
+    }
+    postcardDialog.addEventListener('click',e=>{if(e.target===postcardDialog)postcardDialog.close();});
+    postcardDialog.addEventListener('close',()=>{
+      clearTimeout(flipTimer);postcardDialog.classList.remove('is-flipped');
+      postcardTrigger?.focus({preventScroll:true});
+    });
+
     const portraitStack=document.querySelector('.portrait-stack');
     if(portraitStack){
       const viewer=document.createElement('dialog');viewer.className='portrait-viewer';
@@ -236,6 +293,18 @@
     function matches(item,category){
       return category==='all'||(category==='featured'?item.card.dataset.featured==='true':item.card.dataset.category.split(' ').includes(category));
     }
+    const fanExamples={
+      featured:['kidulting','blue-algorithm','eco-crowns'],
+      all:['timeclip','petloop','free-harness'],
+      interaction:['digital-hoarding','selfless-trace','aegis-circle'],
+      product:['planetary-diet','longchi-umbrella','cerebotune-serenity'],
+      research:['targeting-x-bionic','kidulting','planetary-diet']
+    };
+    function orderedItems(category){
+      const matching=sources.filter(x=>matches(x,category));
+      const preferred=(fanExamples[category]||[]).map(key=>matching.find(x=>x.key===key)).filter(Boolean);
+      return [...preferred,...matching.filter(x=>!preferred.includes(x))];
+    }
     filterButtons.forEach((button,i)=>{
       const category=button.dataset.filter;
       const holder=document.createElement('div');holder.className='folder-holder';
@@ -246,7 +315,7 @@
       const labels={featured:['Selected work','精选作品'],all:['All','全部'],interaction:['Interaction','交互'],product:['Product','产品'],research:['Research','研究']};
       label.dataset.en=labels[category][0];label.dataset.zh=labels[category][1];label.textContent=zh()?label.dataset.zh:label.dataset.en;
       const fan=document.createElement('span');fan.className='folder-fan';fan.setAttribute('aria-hidden','true');
-      sources.filter(x=>matches(x,category)).slice(0,3).forEach((item,j)=>{
+      orderedItems(category).slice(0,3).forEach((item,j)=>{
         const img=document.createElement('img');img.alt='';img.dataset.src=item.originalImage;
         img.style.setProperty('--fan-i',j);fan.append(img);
       });
@@ -262,7 +331,7 @@
           return;
         }
         selected=category;
-        listSelect.value=category;
+        syncListCategories(category);
         filterButtons.forEach(b=>{b.setAttribute('aria-expanded',String(b===button));b.closest('.folder-holder').classList.toggle('is-open',b===button);});
         if(!listMode)showResults(category);
         else requestAnimationFrame(()=>{
@@ -284,12 +353,16 @@
       animations.forEach(a=>a.cancel());animations=[];
       results.replaceChildren();results.hidden=false;
       const cards=[];
-      sources.filter(x=>matches(x,category)).forEach((item,i)=>{
+      orderedItems(category).forEach((item,i)=>{
         const card=document.createElement('button');card.type='button';card.className='polaroid';
         card.style.setProperty('--tilt',[-3,2,-1,3,0,-2][i%6]+'deg');
         const image=document.createElement('img');image.src=item.originalImage;image.alt='';image.loading='lazy';image.decoding='async';
-        const caption=document.createElement('span');caption.textContent=item.title;
-        card.append(image,caption);card.addEventListener('click',()=>openPreview(item,card));results.append(card);cards.push(card);
+        const caption=document.createElement('div');caption.className='polaroid-caption';
+        const title=document.createElement('strong');title.textContent=item.title;
+        const note=window.caseNotes[item.key]||{};
+        const summary=bi('p','polaroid-summary',note.line||'',note.lineZh||note.line||'');
+        caption.append(title,summary);card.append(image,caption);
+        card.addEventListener('click',()=>openPostcard(item,card));results.append(card);cards.push(card);
       });
       if(motion.matches)return;
       requestAnimationFrame(()=>{
@@ -318,16 +391,22 @@
     window.updateWorkHeading();
     const listTools=document.createElement('div');listTools.className='list-tools';
     const listLabel=bi('label','list-filter-label','Category','分类');
-    const listSelect=document.createElement('select');listSelect.id='work-category';listLabel.htmlFor='work-category';
+    const listCategories=document.createElement('div');listCategories.className='list-categories';
+    listCategories.setAttribute('role','group');listCategories.setAttribute('aria-label','Project categories / 项目分类');
     const categoryLabels={featured:['Selected','精选'],all:['All','全部'],interaction:['Interaction','交互'],product:['Product','产品'],research:['Research','研究']};
-    Object.entries(categoryLabels).forEach(([key,[en,cn]])=>{
-      const option=bi('option','',en,cn);option.value=key;listSelect.append(option);
+    const listButtons=Object.entries(categoryLabels).map(([key,[en,cn]])=>{
+      const button=bi('button','list-category',en,cn);button.type='button';button.dataset.category=key;
+      button.addEventListener('click',()=>{
+        const target=filterButtons.find(b=>b.dataset.filter===key);
+        if(target&&selected!==key)target.click();
+      });
+      listCategories.append(button);return button;
     });
-    listTools.append(listLabel,listSelect);filters.after(listTools);
-    listSelect.addEventListener('change',()=>{
-      const button=filterButtons.find(b=>b.dataset.filter===listSelect.value);
-      if(button)button.click();
-    });
+    function syncListCategories(key){
+      listButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===key)));
+    }
+    listLabel.removeAttribute('for');
+    listTools.append(listLabel,listCategories);filters.after(listTools);
     const views=document.createElement('div');views.className='work-view-switch';views.setAttribute('role','group');
     const buttons=[['folders','Folders','文件夹'],['list','List','列表']].map(([mode,en,cn])=>{
       const button=bi('button','work-view-button',en,cn);button.type='button';button.setAttribute('aria-pressed',String(mode==='folders'));
@@ -338,7 +417,7 @@
         if(listMode){
           const category=selected||'featured';
           filterButtons.find(b=>b.dataset.filter===category)?.click();
-          listSelect.value=category;
+          syncListCategories(category);
         }
         if(!listMode&&selected)showResults(selected);
       });views.append(button);return button;

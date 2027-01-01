@@ -55,4 +55,5 @@ body[data-project] .project-nav{padding-right:105px}
 
 .language-switch{min-height:38px;min-width:88px;gap:8px;border:1px solid var(--line,#d0cec5);border-radius:20px;background:#f5f3eef7;font:600 14px/1.2 var(--sans,Arial,"Microsoft YaHei",sans-serif);backdrop-filter:none;box-shadow:0 3px 12px #191a1810}
 .language-switch svg{width:16px;height:16px}
+.language-switch,.replay-intro{border-radius:0}
 @media(max-width:760px){.language-switch{top:12px;right:12px;min-width:78px;min-height:34px;font-size:13px}}

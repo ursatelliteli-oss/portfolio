@@ -89,13 +89,12 @@
       const prev=document.createElement('button');prev.type='button';prev.textContent='←';prev.setAttribute('aria-label','Previous / 上一个');
       const status=document.createElement('button');status.type='button';status.className='color-status';
       const next=document.createElement('button');next.type='button';next.textContent='→';next.setAttribute('aria-label','Next / 下一个');
-      const pause=bi('button','color-pause','Pause motion','暂停动效');pause.type='button';
-      controls.append(prev,status,next,pause);
+      const hint=bi('span','color-hint','Select a cover to expand','点击封面展开');
+      controls.append(prev,status,next,hint);
       const replay=container.querySelector('.replay-intro');
       container.replaceChildren(stage,controls);if(replay)container.append(replay);
       container.classList.add('color-mounted');
-      let current=0, paused=motion.matches, visible=false, timer=0, openTimer=0;
-      if(paused){pause.dataset.en='Play motion';pause.dataset.zh='播放动效';pause.textContent=zh()?pause.dataset.zh:pause.dataset.en;}
+      let current=Math.floor(items.length/2), expanded=false, closeTimer=0, lastMove=0;
       const blocks=items.map((item,i)=>{
         const block=document.createElement('button');block.type='button';block.className='color-block';
         block.style.setProperty('--block-color',item.color);block.style.setProperty('--block-ink',item.ink);
@@ -106,73 +105,81 @@
         const title=document.createElement('span');title.className='color-cover-title';title.textContent=item.title;cover.append(title);
         block.append(spine,cover);stage.append(block);
         block.addEventListener('click',()=>{
-          select(i);clearTimeout(openTimer);
-          openTimer=setTimeout(()=>openPreview(item,block),motion.matches?0:520);
+          if(current===i&&expanded){clearTimeout(closeTimer);openPreview(item,block);}
+          else expand(i);
         });
         return {block,image};
       });
+      const weights=[1.15,.55,1.45,.75,1.3,.65,1,.7,1.4,.6,1.1,.8];
       function layout(){
         const width=stage.clientWidth;if(!width||!items.length)return;
-        const center=Math.min(285,Math.max(125,width*.27));
-        const widths=items.map((_,i)=>Math.max(16,Math.min(76,width*[.048,.029,.064,.038,.052,.024][i%6])));
-        let left=center/2+9,right=center/2+9;
-        const offsets=new Array(items.length).fill(0);
-        for(let step=1;step<=Math.floor(items.length/2);step++){
-          const i=(current+step)%items.length;
-          offsets[i]=right+widths[i]/2;right+=widths[i]+8;
+        const gap=width<600?4:8, center=expanded?Math.min(330,Math.max(135,width*.26)):0;
+        const offsets=new Array(items.length).fill(0), widths=new Array(items.length).fill(0);
+        const right=[],left=[];
+        for(let step=1;step<=Math.floor(items.length/2);step++)right.push((current+step)%items.length);
+        for(let step=1;step<Math.ceil(items.length/2);step++)left.push((current-step+items.length)%items.length);
+        if(expanded)widths[current]=center;
+        else {
+          right.unshift(current);
         }
-        for(let step=1;step<Math.ceil(items.length/2);step++){
-          const i=(current-step+items.length)%items.length;
-          offsets[i]=-left-widths[i]/2;left+=widths[i]+8;
+        function place(indices,side){
+          const available=Math.max(0,width/2-center/2-gap*(indices.length+1));
+          const sum=indices.reduce((n,i)=>n+weights[i%weights.length],0);
+          let cursor=center/2+gap;
+          indices.forEach(i=>{
+            const w=available*weights[i%weights.length]/sum;
+            widths[i]=w;offsets[i]=side*(cursor+w/2);cursor+=w+gap;
+          });
+        }
+        if(expanded){place(right,1);place(left,-1);}
+        else {
+          // Keep the selected spine at the center while filling both sides evenly.
+          right.shift();
+          const all=[...left.slice().reverse(),current,...right];
+          const sum=all.reduce((n,i)=>n+weights[i%weights.length],0);
+          const unit=(width-gap*(all.length+1))/sum;
+          let cursor=-width/2+gap;
+          all.forEach(i=>{
+            const w=unit*weights[i%weights.length];widths[i]=w;offsets[i]=cursor+w/2;cursor+=w+gap;
+          });
         }
         blocks.forEach(({block,image},i)=>{
-          const active=i===current, x=offsets[i], lean=active?0:[0,-4,2,0,4,-2][i%6];
-          block.classList.toggle('is-front',active);block.setAttribute('aria-pressed',String(active));
-          block.style.width=(active?center:widths[i])+'px';
-          block.style.height=(active?Math.min(300,center*1.18):[78,63,88,72,84,69][i%6])+(active?'px':'%');
-          block.style.transform='translateX(-50%) translateX('+x+'px) rotate('+lean+'deg)';
-          block.style.opacity=Math.abs(x)>width/2?0:1;
-          block.style.zIndex=active?3:1;
-          block.tabIndex=Math.abs(x)>width/2?-1:0;
-          if(active&&!image.src)image.src=items[i].originalImage;
+          const front=expanded&&i===current, lean=front?0:[0,-3,2,0,3,-2][i%6];
+          block.classList.toggle('is-front',front);block.setAttribute('aria-pressed',String(front));
+          block.style.width=widths[i]+'px';
+          block.style.height=(front?Math.min(325,center*1.18):[78,63,88,72,84,69][i%6])+(front?'px':'%');
+          block.style.transform='translateX(-50%) translateX('+offsets[i]+'px) rotate('+lean+'deg)';
+          block.style.zIndex=front?3:1;
+          if(front&&!image.hasAttribute('src'))image.src=items[i].originalImage;
         });
-        status.textContent=String(current+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0')+' · '+items[current].title;
+        status.textContent=expanded?items[current].title:String(current+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0');
+        status.setAttribute('aria-label',expanded?'Open project / 打开项目 · '+items[current].title:'Expand cover / 展开封面');
       }
-      function select(i){if(i!==current){current=i;layout();}}
-      function schedule(){
-        clearInterval(timer);timer=0;
-        if(visible&&!paused&&!document.hidden&&items.length>1)timer=setInterval(()=>select((current+1)%items.length),4800);
-      }
-      function step(d){select((current+d+items.length)%items.length);schedule();}
-      prev.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));
-      status.addEventListener('click',()=>openPreview(items[current],status));
-      pause.addEventListener('click',()=>{
-        paused=!paused;pause.dataset.en=paused?'Play motion':'Pause motion';pause.dataset.zh=paused?'播放动效':'暂停动效';
-        pause.textContent=zh()?pause.dataset.zh:pause.dataset.en;schedule();
+      function collapse(){clearTimeout(closeTimer);expanded=false;layout();}
+      function arm(){clearTimeout(closeTimer);closeTimer=setTimeout(collapse,6000);}
+      function expand(i){current=(i+items.length)%items.length;expanded=true;layout();arm();}
+      prev.addEventListener('click',()=>expand(current-1));
+      next.addEventListener('click',()=>expand(current+1));
+      status.addEventListener('click',()=>{
+        if(expanded){clearTimeout(closeTimer);openPreview(items[current],status);}
+        else expand(current);
       });
-      stage.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowRight'?1:-1);}});
-      let sx=null, mouseX=null;
-      stage.addEventListener('pointermove',e=>{
-        if(e.pointerType!=='mouse')return;
-        if(mouseX!==null&&Math.abs(e.clientX-mouseX)<8)return;
-        mouseX=e.clientX;
-        const block=e.target.closest('.color-block');
-        const i=blocks.findIndex(x=>x.block===block);if(i>=0)select(i);
+      stage.addEventListener('keydown',e=>{
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();expand(current+(e.key==='ArrowRight'?1:-1));}
       });
-      stage.addEventListener('pointerdown',e=>{sx=e.clientX;});
-      stage.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>45)step(e.clientX<sx?1:-1);sx=null;});
-      stage.addEventListener('pointercancel',()=>{sx=null;});
-      stage.addEventListener('pointerenter',()=>clearInterval(timer));
-      stage.addEventListener('pointerleave',()=>{mouseX=null;schedule();});
-      stage.addEventListener('focusin',()=>clearInterval(timer));
-      stage.addEventListener('focusout',schedule);
+      let sx=null,swiped=false;
+      stage.addEventListener('pointerdown',e=>{sx=e.clientX;swiped=false;});
+      stage.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>45){swiped=true;expand(current+(e.clientX<sx?1:-1));}sx=null;});
+      stage.addEventListener('click',e=>{if(swiped){e.preventDefault();e.stopImmediatePropagation();swiped=false;}},true);
+      stage.addEventListener('pointermove',()=>{
+        const now=Date.now();if(expanded&&now-lastMove>500){lastMove=now;arm();}
+      },{passive:true});
       new ResizeObserver(layout).observe(stage);
-      new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;schedule();},{rootMargin:'80px'}).observe(stage);
-      document.addEventListener('visibilitychange',schedule);
-      document.addEventListener('book-preview-change',()=>{if(dialog.open)clearInterval(timer);else schedule();});
-      layout();
+      new IntersectionObserver(entries=>{if(!entries[0].isIntersecting&&expanded)collapse();},{rootMargin:'60px'}).observe(stage);
+      document.addEventListener('book-preview-change',()=>{if(dialog.open)clearTimeout(closeTimer);else if(expanded)arm();});
+      layout();requestAnimationFrame(()=>stage.classList.add('is-ready'));
     }
-    mountColorShelf(hero,sources.filter(x=>x.card.dataset.featured==='true'));
+    mountColorShelf(hero,sources);
     works.classList.add('books-ready','folders-ready');
     const filters=works.querySelector('.filters');filters.classList.add('folder-tabs');
     const results=document.createElement('div');results.className='folder-results';results.hidden=true;
@@ -181,9 +188,6 @@
     let selected=null, animations=[], listMode=false;
     function matches(item,category){
       return category==='all'||(category==='featured'?item.card.dataset.featured==='true':item.card.dataset.category.split(' ').includes(category));
-    }
-    function loadPreview(button){
-      button.querySelectorAll('img[data-src]').forEach(img=>{img.src=img.dataset.src;delete img.dataset.src;});
     }
     filterButtons.forEach((button,i)=>{
       const category=button.dataset.filter;
@@ -194,16 +198,10 @@
       const label=document.createElement('span');label.className='folder-label';label.textContent=button.textContent;
       const labels={featured:['Selected','精选'],all:['All','全部'],interaction:['Interaction','交互'],product:['Product','产品'],research:['Research','研究']};
       label.dataset.en=labels[category][0];label.dataset.zh=labels[category][1];label.textContent=zh()?label.dataset.zh:label.dataset.en;
-      const fan=document.createElement('span');fan.className='folder-fan';fan.setAttribute('aria-hidden','true');
-      sources.filter(x=>matches(x,category)).slice(0,3).forEach((item,j)=>{
-        const img=document.createElement('img');img.alt='';img.dataset.src=item.originalImage;
-        img.style.setProperty('--fan-i',j);fan.append(img);
-      });
-      button.replaceChildren(fan,number,label);
-      button.addEventListener('pointerenter',()=>loadPreview(button));
-      button.addEventListener('focus',()=>loadPreview(button));
+      button.replaceChildren(number,label);
       button.addEventListener('click',()=>{
         selected=category;
+        listSelect.value=category;
         filterButtons.forEach(b=>{b.setAttribute('aria-expanded',String(b===button));b.closest('.folder-holder').classList.toggle('is-open',b===button);});
         if(!listMode)showResults(category);
         else requestAnimationFrame(()=>{
@@ -244,13 +242,31 @@
           const a=card.animate([
             {opacity:0,transform:'translate('+dx+'px,'+(dy+12)+'px) scale(.32) rotate(0deg)'},
             {opacity:1,transform:'translate('+dx+'px,'+(dy-55)+'px) scale(.56) rotate(-5deg)',offset:.28},
-            {opacity:1,transform:'translateY(-5px) scale(1) rotate(var(--tilt))',offset:.8},
+            {opacity:1,transform:'translateY(-2px) scale(1) rotate(var(--tilt))',offset:.84},
             {opacity:1,transform:'translateY(0) scale(1) rotate(var(--tilt))'}
-          ],{duration:950,delay:Math.min(i,7)*75,easing:'cubic-bezier(.22,.7,.2,1)',fill:'both'});
+          ],{duration:1150,delay:Math.min(i,7)*85,easing:'cubic-bezier(.25,.65,.25,1)',fill:'both'});
           animations.push(a);a.finished.then(()=>a.cancel()).catch(()=>{});
         });
       });
     }
+    const heading=works.querySelector('.works-head h2');
+    window.updateWorkHeading=()=>{
+      const html=zh()?'作品<em>集。</em>':'Works<em>.</em>';
+      if(heading.innerHTML!==html)heading.innerHTML=html;
+    };
+    window.updateWorkHeading();
+    const listTools=document.createElement('div');listTools.className='list-tools';
+    const listLabel=bi('label','list-filter-label','Category','分类');
+    const listSelect=document.createElement('select');listSelect.id='work-category';listLabel.htmlFor='work-category';
+    const categoryLabels={featured:['Selected','精选'],all:['All','全部'],interaction:['Interaction','交互'],product:['Product','产品'],research:['Research','研究']};
+    Object.entries(categoryLabels).forEach(([key,[en,cn]])=>{
+      const option=bi('option','',en,cn);option.value=key;listSelect.append(option);
+    });
+    listTools.append(listLabel,listSelect);filters.after(listTools);
+    listSelect.addEventListener('change',()=>{
+      const button=filterButtons.find(b=>b.dataset.filter===listSelect.value);
+      if(button)button.click();
+    });
     const views=document.createElement('div');views.className='work-view-switch';views.setAttribute('role','group');
     const buttons=[['folders','Folders','文件夹'],['list','List','列表']].map(([mode,en,cn])=>{
       const button=bi('button','work-view-button',en,cn);button.type='button';button.setAttribute('aria-pressed',String(mode==='folders'));
@@ -258,6 +274,11 @@
         listMode=mode==='list';works.classList.toggle('list-mode',listMode);
         buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
         results.hidden=listMode||!selected;
+        if(listMode){
+          const category=selected||'featured';
+          filterButtons.find(b=>b.dataset.filter===category)?.click();
+          listSelect.value=category;
+        }
         if(!listMode&&selected)showResults(selected);
       });views.append(button);return button;
     });

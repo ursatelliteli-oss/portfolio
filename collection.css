@@ -59,3 +59,64 @@
 @media(prefers-reduced-motion:reduce){
  .color-block,.color-cover,.color-spine,.folder-fan img,.polaroid,.folder-tab:before{transition:none!important}
 }
+
+/* Align the collection with the page and keep interaction deliberate. */
+.works>.wrap{width:min(1440px,calc(100% - 96px));max-width:none;margin-inline:auto}
+.fan-gallery.color-mounted{width:100%;max-width:none;margin:clamp(18px,3vh,36px) auto 0}
+.color-shelf{width:100%;height:clamp(240px,31vw,390px)}
+.color-block,.color-controls button,.work-view-switch,.work-view-button,
+.polaroid,.books-ready.list-mode .project,.books-ready.list-mode .project-open,
+.section-directory,.section-directory a,.book-dialog,.spread-project-title a{border-radius:0!important}
+.color-block{transition:none}
+.color-shelf.is-ready .color-block{
+ transition:width 1.15s cubic-bezier(.22,.65,.2,1),height 1.15s cubic-bezier(.22,.65,.2,1),transform 1.15s cubic-bezier(.22,.65,.2,1)
+}
+.color-cover,.color-spine{transition:opacity .55s ease}
+.color-cover img{
+ mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 88%,transparent),linear-gradient(to right,transparent,#000 4%,#000 96%,transparent);
+ mask-composite:intersect
+}
+.color-hint{font:400 12px/1.4 var(--sans,Arial,sans-serif);color:var(--muted)}
+.works .folder-tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:24px 0 16px;align-items:stretch}
+.folder-holder,.folder-holder:nth-child(even){transform:none}
+.filters .folder-tab{height:76px;min-height:76px;padding:22px 12px 10px;gap:6px;align-items:flex-end;transform:none}
+.folder-number{position:absolute;top:8px;left:12px;margin:0}
+.folder-label{font-size:clamp(18px,2vw,30px);white-space:nowrap}
+.filters .folder-tab:before{transition:background .45s ease}
+.folder-results{gap:clamp(12px,1.5vw,22px);padding:22px 3px 18px}
+.polaroid,.polaroid:hover,.polaroid:focus-visible{transform:rotate(var(--tilt))}
+.polaroid{transition:box-shadow .5s ease}
+.polaroid:hover,.polaroid:focus-visible{box-shadow:0 10px 24px #191a1825}
+.polaroid img{mask-image:linear-gradient(to bottom,#000 0%,#000 94%,transparent 100%)}
+.books-ready.list-mode .folder-tabs,.books-ready.list-mode .works-all{display:none!important}
+.list-tools{display:none}
+.list-mode .list-tools{display:flex;align-items:center;gap:10px;margin:0 0 18px}
+.list-filter-label{font:500 13px/1.3 var(--sans,Arial,sans-serif);color:var(--muted)}
+.list-tools select{border:1px solid var(--line);border-radius:0;background:var(--paper);color:var(--ink);padding:8px 30px 8px 10px;font:500 13px/1.3 var(--sans,Arial,sans-serif)}
+.books-ready.list-mode .masonry{max-width:none;gap:12px}
+.books-ready.list-mode .project{transform:none;transition:box-shadow .5s ease}
+.books-ready.list-mode .project:hover,.books-ready.list-mode .project:focus-within{transform:none;box-shadow:0 6px 18px #191a181a}
+.books-ready.list-mode .project-image{aspect-ratio:1.6;background:#fff}
+.books-ready.list-mode .project-image img{width:100%;height:100%;object-fit:contain}
+.books-ready.list-mode .project:hover .project-image img{transform:none}
+.books-ready.list-mode .case-body{height:64px;min-height:64px;padding:8px 12px 10px}
+.books-ready.list-mode .case-body h3{font-size:clamp(15px,1.2vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.books-ready.list-mode .project-open{transition:background .45s ease,color .45s ease}
+.books-ready.list-mode .project:hover .project-open:before,.books-ready.list-mode .project:focus-within .project-open:before{transform:none}
+.books-ready.list-mode .case-cover:after{height:30%;background:linear-gradient(to bottom,transparent,#fff 96%)}
+@media(max-width:900px){
+ .works .folder-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .works>.wrap{width:calc(100% - 32px)}
+ .works .folder-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .filters .folder-tab{height:62px;min-height:62px;padding:18px 9px 8px}
+ .folder-number{top:6px;left:9px}
+ .folder-label{font-size:19px}
+ .color-shelf{height:230px}
+ .folder-results{gap:14px 10px;padding:14px 0}
+ .books-ready.list-mode .masonry{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .color-shelf.is-ready .color-block,.color-cover,.color-spine{transition:none!important}
+}

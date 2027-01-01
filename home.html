@@ -44,11 +44,26 @@
   <link rel="stylesheet" href="site-language.css?v=26">
   <link rel="stylesheet" href="case-layout.css?v=26">
   <link rel="stylesheet" href="books.css?v=26">
-  <link rel="stylesheet" href="collection.css?v=26">
+  <link rel="stylesheet" href="collection.css?v=27">
+  <link rel="stylesheet" href="scroll-intro.css?v=27">
+  <link rel="stylesheet" href="cv-effects.css?v=27">
 </head>
 <body>
+  <section id="scroll-intro" class="scroll-intro" aria-label="Scroll opening / 滚动开场">
+    <div class="scroll-intro-stage">
+      <img class="scroll-intro-poster" src="assets/scroll-frames/poster.webp" alt="" fetchpriority="high">
+      <canvas class="scroll-intro-canvas" aria-hidden="true"></canvas>
+      <div class="scroll-intro-shade" aria-hidden="true"></div>
+      <p class="scroll-intro-name" lang="zh">李思轩</p>
+      <div class="scroll-intro-meta">
+        <span data-en="Scroll to explore ↓" data-zh="向下滚动探索 ↓">Scroll to explore ↓</span>
+        <a class="scroll-intro-skip" href="#site-home" data-en="Enter portfolio ↗" data-zh="进入主页 ↗">Enter portfolio ↗</a>
+      </div>
+      <div class="scroll-intro-progress" aria-hidden="true"></div>
+    </div>
+  </section>
 
-  <header class="topbar wrap">
+  <header class="topbar wrap" id="site-home">
     <a class="wordmark" href="#top" aria-label="Back to home"><span class="mark">LS</span><span>Li Sixuan</span></a>
     <nav class="nav" aria-label="Main navigation"><a href="#about">About</a><a href="resume.html">CV</a><a href="#works">Work</a><a href="#contact">Contact</a></nav>
     <div class="header-tools"><div class="availability"><i></i> Based in Beijing</div></div>
@@ -62,7 +77,7 @@
         <div class="hero-actions reveal"><a class="button button-primary" href="#works">Explore work <span class="arrow">↘</span></a><a class="button button-quiet" href="resume.html">View CV <span class="arrow">↗</span></a></div>
       </div>
       <div class="fan-gallery" role="region" aria-label="Project image gallery">
-        <a class="replay-intro" href="index.html?replay=1" data-en="↺ Replay opening" data-zh="↺ 重播开屏动画">↺ Replay opening</a>
+        <a class="replay-intro" href="#scroll-intro" data-en="↺ Replay opening" data-zh="↺ 重播开屏动画">↺ Replay opening</a>
       </div>
     </section>
     <section class="about cv-summary" id="about"><div class="wrap">
@@ -131,9 +146,11 @@
     document.documentElement.lang='en';
 
   </script>
-  <script src="portfolio-gallery.js?v=26" defer></script>
+  <script src="portfolio-gallery.js?v=27" defer></script>
   <script src="case-notes.js?v=3" defer></script>
   <script src="home-content.js?v=6" defer></script>
   <script src="site-language.js?v=26" defer></script>
+  <script src="scroll-intro.js?v=27" defer></script>
+  <script src="cv-effects.js?v=27" defer></script>
 </body>
 </html>

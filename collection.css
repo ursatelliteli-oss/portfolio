@@ -533,3 +533,36 @@ body:has(.postcard-dialog[open]){overflow:hidden}
  .color-hint{font-size:12px}
  .color-hint:after,html[lang^="zh"] .color-hint:after{content:none}
 }
+
+/* Keep the hovered folder readable above neighboring tabs. */
+.folder-tabs .folder-holder:hover,.folder-tabs .folder-holder:focus-within{z-index:12!important}
+.portrait-stack .portrait-front,.portrait-stack .portrait-back,
+.portrait-stack.is-flipped .portrait-front,.portrait-stack.is-flipped .portrait-back{
+ transform:translate(9px,9px) rotate(3deg);transform-origin:center;
+ transition:none;pointer-events:none;z-index:1;backface-visibility:hidden
+}
+.portrait-stack .portrait-front.is-active,.portrait-stack .portrait-back.is-active,
+.portrait-stack.is-flipped .portrait-front.is-active,.portrait-stack.is-flipped .portrait-back.is-active{
+ transform:translate(0,0) rotateY(0);pointer-events:auto;z-index:2
+}
+.shelf-dialog{
+ inset:0;width:100vw;height:100dvh;max-height:none;max-width:none;
+ margin:0;overflow:hidden;background:transparent
+}
+.shelf-dialog[open]{display:grid;place-items:center}
+.shelf-dialog-panel{
+ width:min(1280px,calc(100vw - 48px));background:transparent;
+ isolation:isolate;animation:none
+}
+.shelf-dialog-panel:before{
+ content:"";position:absolute;inset:0;z-index:-1;background:var(--paper,#f5f3ee);
+ animation:shelf-panel-in .6s ease both
+}
+.shelf-dialog-close{top:8px;right:8px;z-index:3}
+.shelf-flight{position:fixed;z-index:5;pointer-events:none;transform-style:preserve-3d}
+@media(max-width:700px){
+ .shelf-dialog{width:100vw;max-height:none;overflow:auto}
+ .shelf-dialog-panel{width:calc(100vw - 28px);max-height:94dvh;overflow:auto}
+ .shelf-dialog-close{position:absolute;top:6px;right:6px;margin:0}
+}
+@media(prefers-reduced-motion:reduce){.shelf-dialog-panel:before{animation:none}}

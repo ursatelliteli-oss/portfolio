@@ -67,7 +67,7 @@
       const enter=document.createElement('a');enter.href=item.href;enter.className='shelf-dialog-link';
       enter.append(bi('span','','View project details','查看项目详情'));
       const arrow=document.createElement('span');arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');enter.append(arrow);
-      info.append(category,title,description,enter);panel.append(scene,info);dialog.replaceChildren(close,panel);
+      info.append(category,title,description,enter);panel.append(scene,info,close);dialog.replaceChildren(panel);
       const start=trigger.getBoundingClientRect();
       dialog.showModal();close.focus();
       document.body.classList.add('book-dialog-open');
@@ -77,12 +77,19 @@
         const dy=start.top+start.height/2-end.top-end.height/2;
         const angle=Math.acos(Math.min(.95,Math.max(.02,start.width/end.width)))*180/Math.PI;
         const sy=Math.min(1,Math.max(.2,start.height/end.height));
-        const animation=book.animate([
-          {transform:'translate3d('+dx+'px,'+dy+'px,0) scale(1,'+sy+') rotateY('+angle+'deg)',opacity:.95},
-          {transform:'translate3d(0,0,0) scale(.97) rotateY(24deg)',opacity:1,offset:.72},
-          {transform:'translate3d(0,0,0) scale(1) rotateY(0deg)',opacity:1}
-        ],{duration:1050,easing:'cubic-bezier(.2,.65,.18,1)'});
-        animation.finished.then(()=>animation.cancel()).catch(()=>{});
+        // Animate a separate 3D object so the dialog never fades or flattens it.
+        const flight=book.cloneNode(true);flight.classList.add('shelf-flight');
+        flight.style.setProperty('--cover-color',item.color);
+        Object.assign(flight.style,{left:end.left+'px',top:end.top+'px',width:end.width+'px',height:end.height+'px'});
+        dialog.append(flight);book.style.visibility='hidden';
+        const animation=flight.animate([
+          {transform:'translate3d('+dx+'px,'+dy+'px,0) perspective(1600px) rotateY('+angle+'deg) scaleY('+sy+')'},
+          {transform:'translate3d(0,0,0) perspective(1600px) rotateY(32deg) scaleY(1)',offset:.7},
+          {transform:'translate3d(0,0,0) perspective(1600px) rotateY(0deg) scaleY(1)'}
+        ],{duration:1150,easing:'cubic-bezier(.2,.65,.18,1)',fill:'both'});
+        const finish=()=>{flight.remove();book.style.visibility='';animation.cancel();};
+        animation.finished.then(finish).catch(finish);
+        dialog.addEventListener('close',finish,{once:true});
       }
     }
     dialog.addEventListener('click',e => {if(e.target===dialog) dialog.close();});
@@ -181,12 +188,27 @@
       const portraits=[...portraitStack.querySelectorAll('button[data-portrait]')];
       let portraitIndex=0,portraitTimer=0,portraitVisible=false,portraitPaused=false;
       const portraitMotion=matchMedia('(prefers-reduced-motion: reduce)');
+      let portraitAnimations=[];
       function setPortrait(index){
+        const previous=portraitIndex;
+        portraitAnimations.forEach(a=>a.cancel());portraitAnimations=[];
         portraitIndex=index;portraitStack.classList.toggle('is-flipped',index===1);
         portraits.forEach(b=>{
           const active=Number(b.dataset.portrait)===index;
+          b.classList.toggle('is-active',active);
           b.tabIndex=active?0:-1;b.setAttribute('aria-hidden',String(!active));
         });
+        if(previous!==index&&!portraitMotion.matches){
+          const incoming=portraits.find(b=>Number(b.dataset.portrait)===index);
+          const outgoing=portraits.find(b=>Number(b.dataset.portrait)===previous);
+          if(incoming?.animate&&outgoing?.animate){
+            portraitAnimations=[
+              incoming.animate([{transform:'translateX(22%) rotateY(75deg)',opacity:.8},{transform:'translateX(0) rotateY(0)',opacity:1}],{duration:1050,easing:'cubic-bezier(.22,.7,.18,1)'}),
+              outgoing.animate([{transform:'translateX(0) rotateY(0)'},{transform:'translateX(-22%) rotateY(-75deg)',offset:.65},{transform:'translate(9px,9px) rotate(3deg)'}],{duration:1050,easing:'cubic-bezier(.22,.7,.18,1)'})
+            ];
+            portraitAnimations.forEach(a=>a.finished.catch(()=>{}));
+          }
+        }
       }
       function schedulePortrait(){
         clearTimeout(portraitTimer);
@@ -233,12 +255,9 @@
         spineIndex.textContent=String(i+1).padStart(2,'0');
         const spineTitle=document.createElement('span');spineTitle.className='spine-title';spineTitle.textContent=item.title;
         spine.append(spineIndex,spineTitle);
-        const cover=document.createElement('span');cover.className='color-cover';
-        const image=document.createElement('img');image.alt='';image.decoding='async';cover.append(image);
-        const title=document.createElement('span');title.className='color-cover-title';title.textContent=item.title;cover.append(title);
-        block.append(spine,cover);stage.append(block);
+        block.append(spine);stage.append(block);
         block.addEventListener('click',()=>select(i,block));
-        return {block,image,spineTitle};
+        return {block,spineTitle};
       });
       const measure=document.createElement('canvas').getContext('2d');
       const typeFactors=blocks.map(({spineTitle})=>{
@@ -263,7 +282,7 @@
         const unit=(available-big)/sum;
         const widths=items.map((_,i)=>i===active?big:unit*weights[i%weights.length]);
         let cursor=0;
-        blocks.forEach(({block,image},i)=>{
+        blocks.forEach(({block},i)=>{
           const front=i===active;
           block.classList.toggle('is-front',front);block.classList.toggle('is-centered',centered>=0);
           block.setAttribute('aria-pressed',String(pinned===i));
@@ -279,7 +298,6 @@
           block.style.opacity=centered>=0&&!front?'0':'1';
           block.style.pointerEvents=centered>=0?'none':'auto';
           cursor+=widths[i]*Math.cos(angle)+overhang[i]+gap;
-          if(front&&!image.hasAttribute('src'))image.src=items[i].originalImage;
         });
         status.textContent=active>=0?items[active].title:'01 / '+String(items.length).padStart(2,'0');
       }

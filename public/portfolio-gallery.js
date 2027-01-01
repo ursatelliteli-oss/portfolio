@@ -126,6 +126,8 @@
       container.classList.add('color-mounted');
       let hovered=-1,pinned=-1,centered=-1,timer=0,openTimer=0,lastX=null;
       const weights=[1.15,.55,1.45,.75,1.3,.65,1,.7,1.4,.6,1.1,.8];
+      const lean=[0,-9,0,-6,0,10,0,-8,0,11,0,-7,0];
+      const heights=[78,63,88,72,84,69];
       const blocks=items.map((item,i)=>{
         const block=document.createElement('button');block.type='button';block.className='color-block';
         block.style.setProperty('--block-color',item.color);block.style.setProperty('--block-ink',item.ink);
@@ -142,20 +144,30 @@
         const width=stage.clientWidth;if(!width)return;
         const active=centered>=0?centered:hovered>=0?hovered:pinned;
         const gap=width<600?2:5,room=Math.max(1,width-gap*(items.length-1));
-        const big=active<0?0:Math.min(300,Math.max(room/items.length,room*(width<600?.34:.25)));
-        const sum=items.reduce((n,_,i)=>n+(i===active?0:weights[i%weights.length]),0);
-        const widths=items.map((_,i)=>i===active?big:(room-big)*weights[i%weights.length]/sum);
+        const height=stage.clientHeight;
+        // Reserve the rotated footprint of each narrow spine.
+        const angles=items.map((_,i)=>i===active?0:(lean[i]||0)*(width<600?.32:width<950?.65:1)*Math.PI/180);
+        const bookHeights=items.map((_,i)=>height*(i===active?88:heights[i%heights.length])/100);
+        const overhang=angles.map((a,i)=>Math.abs(bookHeights[i]*Math.sin(a)));
+        const available=Math.max(1,room-overhang.reduce((a,b)=>a+b,0));
+        const big=active<0?0:Math.min(300,Math.max(available/items.length,available*(width<600?.34:.25)));
+        const sum=items.reduce((n,_,i)=>n+(i===active?0:weights[i%weights.length]*Math.cos(angles[i])),0);
+        const unit=(available-big)/sum;
+        const widths=items.map((_,i)=>i===active?big:unit*weights[i%weights.length]);
         let cursor=0;
         blocks.forEach(({block,image},i)=>{
           const front=i===active;
           block.classList.toggle('is-front',front);block.classList.toggle('is-centered',centered>=0);
           block.setAttribute('aria-pressed',String(pinned===i));
           block.style.width=widths[i]+'px';
-          block.style.height=(front?88:[78,63,88,72,84,69][i%6])+'%';
-          block.style.transform='translateX('+(centered>=0&&front?(width-big)/2:cursor)+'px)';
+          block.style.height=bookHeights[i]+'px';
+          const angle=angles[i],shift=angle<0?overhang[i]:0;
+          block.style.bottom=(12+Math.max(0,widths[i]*Math.sin(angle)))+'px';
+          const x=centered>=0&&front?(width-big)/2:cursor+shift;
+          block.style.transform='translateX('+x+'px) rotate('+angle+'rad)';
           block.style.opacity=centered>=0&&!front?'0':'1';
           block.style.pointerEvents=centered>=0?'none':'auto';
-          cursor+=widths[i]+gap;
+          cursor+=widths[i]*Math.cos(angle)+overhang[i]+gap;
           if(front&&!image.hasAttribute('src'))image.src=items[i].originalImage;
         });
         status.textContent=active>=0?items[active].title:'01 / '+String(items.length).padStart(2,'0');

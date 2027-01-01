@@ -139,7 +139,7 @@
 .color-shelf{overflow:hidden;isolation:isolate}
 .color-block{left:0;bottom:12px;transform-origin:bottom left;box-shadow:inset 1px 0 #0002;border-radius:0}
 .color-shelf.is-ready .color-block{
- transition:width .8s cubic-bezier(.25,.65,.2,1),height .8s cubic-bezier(.25,.65,.2,1),transform .8s cubic-bezier(.25,.65,.2,1)
+ transition:width .8s cubic-bezier(.25,.65,.2,1),height .8s cubic-bezier(.25,.65,.2,1),bottom .8s cubic-bezier(.25,.65,.2,1),transform .8s cubic-bezier(.25,.65,.2,1)
 }
 .color-block.is-centered:not(.is-front){visibility:hidden}
 .color-block.is-front{z-index:2}

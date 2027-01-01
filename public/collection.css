@@ -263,3 +263,50 @@
 @media(prefers-reduced-motion:reduce){
  .folder-tabs .folder-holder{transition:none}
 }
+
+/* Horizontal titles and varied book heights */
+.color-block{--spine-size:16px;--spine-small-size:10px}
+.color-block .spine-title{overflow-wrap:normal;word-break:normal}
+.color-block .spine-type-2{align-items:flex-start;justify-content:flex-end;padding:8px 5% 9%}
+.spine-type-2 .spine-index{left:6px;top:7px;transform:none}
+.spine-type-2 .spine-title{
+ writing-mode:horizontal-tb;width:100%;max-height:none;overflow:visible;
+ white-space:normal;overflow-wrap:normal;
+ font:500 var(--spine-small-size)/1.12 var(--sans,Arial,sans-serif);letter-spacing:0
+}
+.color-block .color-spine{white-space:normal;text-overflow:clip}
+
+/* Each folder covers the edge of the folder behind it. */
+.works .folder-tabs{
+ grid-template-rows:repeat(2,92px) 116px;isolation:isolate
+}
+.filters .folder-tab{height:116px;padding-bottom:30px}
+.folder-tabs .folder-holder:nth-child(1){z-index:5}
+.folder-tabs .folder-holder:nth-child(2){z-index:1}
+.folder-tabs .folder-holder:nth-child(3){z-index:4}
+.folder-tabs .folder-holder:nth-child(4){z-index:2}
+.folder-tabs .folder-holder:nth-child(5){z-index:3}
+.folder-tabs .folder-holder:nth-child(2) .folder-tab,
+.folder-tabs .folder-holder:nth-child(4) .folder-tab{width:calc(100% + 48px)}
+.folder-tabs .folder-holder:nth-child(5) .folder-number,
+.folder-tabs .folder-holder:nth-child(4) .folder-number{top:27px}
+.folder-tabs .folder-holder:hover,.folder-tabs .folder-holder:focus-within{z-index:10}
+.folder-tabs .folder-holder:nth-child(1) .folder-tab{padding-bottom:15px}
+@media(max-width:760px){
+ .works .folder-tabs{grid-template-rows:repeat(2,68px) 86px}
+ .filters .folder-tab{height:86px;padding-bottom:20px}
+ .folder-tabs .folder-holder:nth-child(2) .folder-tab,
+ .folder-tabs .folder-holder:nth-child(4) .folder-tab{width:calc(100% + 12px)}
+ .folder-tabs .folder-holder:nth-child(5) .folder-number,
+ .folder-tabs .folder-holder:nth-child(4) .folder-number{top:20px}
+ .spine-type-2 .spine-index{left:3px;top:4px}
+}
+@media(max-width:600px){
+ .hero .fan-gallery.color-mounted{
+  overflow-x:auto;touch-action:pan-x pan-y;scrollbar-width:thin
+ }
+ .hero .color-shelf{width:900px;touch-action:pan-x pan-y}
+ .color-hint{font-size:0}
+ .color-hint:after{content:"Swipe to explore · Tap twice to open";font-size:12px}
+ html[lang^="zh"] .color-hint:after{content:"左右滑动浏览 · 再次点击打开"}
+}

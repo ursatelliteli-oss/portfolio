@@ -125,15 +125,15 @@
       container.replaceChildren(stage,controls);if(replay)container.append(replay);
       container.classList.add('color-mounted');
       let hovered=-1,pinned=-1,centered=-1,timer=0,openTimer=0,lastX=null;
-      const weights=[1.15,.55,1.45,.75,1.3,.65,1,.7,1.4,.6,1.1,.8];
-      const lean=[0,-9,0,-6,0,10,0,-8,0,11,0,-7,0];
-      const heights=[78,63,88,72,84,69];
+      const weights=[1.15,.52,1.35,1.1,.9,.48,1.3,.95,.5,1.15,1.4,.55,1.1];
+      const lean=[0,-7,0,0,0,8,0,0,-7,0,0,6,0];
+      const heights=[85,60,75,88,72,48,68,82,55,73,90,59,78];
       const blocks=items.map((item,i)=>{
         const block=document.createElement('button');block.type='button';block.className='color-block';
         block.style.setProperty('--block-color',item.color);block.style.setProperty('--block-ink',item.ink);
         block.setAttribute('aria-label',item.title);
         const spine=document.createElement('span');
-        spine.className='color-spine spine-type-'+([0,2,1,2,3,2,0,2,1,2,3,2,0][i]||0);
+        spine.className='color-spine spine-type-'+([0,2,1,3,0,2,1,3,2,0,1,2,3][i]||0);
         const spineIndex=document.createElement('span');spineIndex.className='spine-index';
         spineIndex.textContent=String(i+1).padStart(2,'0');
         const spineTitle=document.createElement('span');spineTitle.className='spine-title';spineTitle.textContent=item.title;
@@ -143,7 +143,15 @@
         const title=document.createElement('span');title.className='color-cover-title';title.textContent=item.title;cover.append(title);
         block.append(spine,cover);stage.append(block);
         block.addEventListener('click',()=>select(i,block));
-        return {block,image};
+        return {block,image,spineTitle};
+      });
+      const measure=document.createElement('canvas').getContext('2d');
+      const typeFactors=blocks.map(({spineTitle})=>{
+        const style=getComputedStyle(spineTitle);
+        if(!measure)return 0.6*Math.max(...spineTitle.textContent.split(/\s+/).map(w=>w.length));
+        measure.font=style.fontStyle+' '+style.fontWeight+' 100px '+style.fontFamily;
+        const words=spineTitle.textContent.split(/\s+/);
+        return Math.max(...words.map(word=>measure.measureText(style.textTransform==='uppercase'?word.toUpperCase():word).width/100));
       });
       function layout(){
         const width=stage.clientWidth;if(!width)return;
@@ -165,9 +173,9 @@
           block.classList.toggle('is-front',front);block.classList.toggle('is-centered',centered>=0);
           block.setAttribute('aria-pressed',String(pinned===i));
           block.style.width=widths[i]+'px';
-          const longest=Math.max(...items[i].title.split(/\s+/).map(word=>word.length));
-          const typeSize=Math.min(32,Math.max(10,(widths[i]*.84)/(longest*.53)));
+          const typeSize=Math.min(32,Math.max(4,(widths[i]*.84-2)/typeFactors[i]));
           block.style.setProperty('--spine-size',typeSize+'px');
+          block.style.setProperty('--spine-small-size',Math.min(11,Math.max(4,(widths[i]*.82-2)/typeFactors[i]))+'px');
           block.style.height=bookHeights[i]+'px';
           const angle=angles[i],shift=angle<0?overhang[i]:0;
           block.style.bottom=(12+Math.max(0,widths[i]*Math.sin(angle)))+'px';

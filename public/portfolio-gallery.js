@@ -15,7 +15,7 @@
       const note = window.caseNotes[key] || {};
       return {
         card, key, href, title:card.querySelector('h3').textContent,
-        image:card.querySelector('img').getAttribute('src'),
+        originalImage:'assets/work-covers/' + key + (key==='timeclip'?'.png':'.jpg'),
         tags:note.meta || '', tagsZh:note.metaZh || '',
         color:palette[i % palette.length][0], ink:palette[i % palette.length][1]
       };
@@ -52,13 +52,10 @@
       back.append(mark,title,line);
       return back;
     }
-    function makeBook(item, preview = false) {
-      const book = document.createElement(preview ? 'div' : 'button');
-      book.className = preview ? 'preview-book' : 'book-item';
-      if (!preview) {
-        book.type = 'button';
-        book.setAttribute('aria-label','Preview cover / 预览封面 · ' + item.title);
-      }
+    function makeBook(item) {
+      const book = document.createElement('button');
+      book.className='book-item';book.type='button';
+      book.setAttribute('aria-label','Preview cover / 预览封面 · ' + item.title);
       book.style.setProperty('--cover-color',item.color);
       book.style.setProperty('--cover-ink',item.ink);
       const front = face('book-front');
@@ -68,7 +65,7 @@
       const title = document.createElement('span');title.className='book-title';title.textContent=item.title;
       const art=document.createElement('span');art.className='book-art';
       const image = document.createElement('img');image.loading='lazy';image.decoding='async';
-      image.src=item.image;image.alt='';image.draggable=false;
+      image.dataset.src=item.originalImage;image.alt='';image.draggable=false;book._coverImage=image;
       art.append(image);front.append(title,art);
       book.append(front,makeBack(item),face('book-spine book-spine-left',item.title),
         face('book-spine book-spine-right',item.title),face('book-pages'),face('book-top'),face('book-bottom'));
@@ -79,36 +76,6 @@
     dialog.className = 'book-dialog';
     dialog.setAttribute('aria-labelledby','book-dialog-title');
     document.body.append(dialog);
-    function makeOrnament(item) {
-      const ns='http://www.w3.org/2000/svg';
-      const svg=document.createElementNS(ns,'svg');
-      svg.setAttribute('viewBox','0 0 300 260');
-      svg.setAttribute('aria-hidden','true');svg.classList.add('spread-ornament');
-      const seed=sources.indexOf(item);
-      function shape(tag,attrs) {
-        const el=document.createElementNS(ns,tag);
-        Object.entries(attrs).forEach(([key,value])=>el.setAttribute(key,String(value)));
-        svg.append(el);
-      }
-      const common={fill:'none',stroke:'currentColor','stroke-width':1.5};
-      if(seed%3===0) {
-        for(let i=0;i<12;i++){
-          shape('ellipse',{...common,cx:150,cy:130,rx:34+i*8,ry:16+i*7,transform:'rotate('+(seed%2?1:-1)*i*6+' 150 130)'});
-        }
-        shape('circle',{cx:150,cy:130,r:9,fill:'currentColor'});
-      } else if(seed%3===1) {
-        for(let i=0;i<10;i++){
-          shape('circle',{...common,cx:95+i*12,cy:130,r:47+i*.8});
-        }
-        shape('circle',{cx:149,cy:130,r:7,fill:'currentColor'});
-      } else {
-        for(let i=0;i<13;i++){
-          const y=35+i*15, bend=35+(i%4)*7;
-          shape('path',{...common,d:'M 24 '+y+' H '+(82+i*3)+' Q '+(110+i*3)+' '+y+' '+(110+i*3)+' '+(y+bend)+' T 276 '+(y+bend-25)});
-        }
-      }
-      return svg;
-    }
     let returnFocus, openTimer;
     function openPreview(item, trigger) {
       returnFocus = trigger;
@@ -119,32 +86,23 @@
       close.addEventListener('click',() => dialog.close());
       const scene=document.createElement('div');scene.className='open-book-scene';
       const spread=document.createElement('div');spread.className='open-book';
-      const left=document.createElement('div');left.className='spread-left';
-      left.style.setProperty('--project-color',item.color);
-      left.style.setProperty('--project-ink',item.ink);
-      left.append(bi('span','spread-mark','Project notes','项目手记'));
-      const ornament=makeOrnament(item);left.append(ornament);
-      const leftTitle=document.createElement('h3');leftTitle.textContent=item.title;left.append(leftTitle);
-      const copy=document.createElement('div');copy.className='spread-right';
-      const mobileArt=ornament.cloneNode(true);mobileArt.classList.add('spread-mobile-art');
-      mobileArt.style.setProperty('--project-color',item.color);
-      mobileArt.style.setProperty('--project-ink',item.ink);copy.append(mobileArt);
-      const label=bi('span','spread-mark','Project overview','项目概览');
-      const title = document.createElement('h2');title.id='book-dialog-title';title.textContent=item.title;
-      const note=window.caseNotes[item.key]||{};
-      const intro=bi('p','spread-intro',note.intro||note.line||'',note.introZh||note.lineZh||'');
-      const tags = document.createElement('div');tags.className='case-tags';
-      const en = item.tags.split(' · '), cn = item.tagsZh.split(' · ');
-      en.slice(0,3).forEach((tag,i) => tags.append(bi('span','case-tag',tag,cn[i] || tag)));
-      const enter = bi('a','book-enter','Enter project ↗','进入项目详情 ↗');enter.href=item.href;
-      copy.append(label,title,intro,tags,enter);
+      spread.style.setProperty('--spread-ratio',item.key==='timeclip'?'3.5556':item.key==='eco-crowns'?'2.8272':'2.83');
+      function originalCover() {
+        const img=document.createElement('img');img.src=item.originalImage;img.alt='';img.decoding='async';img.draggable=false;
+        return img;
+      }
+      const left=document.createElement('div');left.className='spread-page spread-page-left';left.append(originalCover());
+      const right=document.createElement('div');right.className='spread-page spread-page-right';right.append(originalCover());
+      const title=document.createElement('h2');title.id='book-dialog-title';title.className='spread-project-title';
+      const enter=document.createElement('a');enter.href=item.href;enter.textContent=item.title+' ↗';
+      enter.setAttribute('aria-label',item.title+' · Enter project / 进入项目详情');
+      title.append(enter);right.append(title);
       const cover=document.createElement('div');cover.className='opening-cover';
       const front=document.createElement('div');front.className='opening-front';
-      const book=makeBook(item,true);book.className='opening-book-face';
-      book.style.setProperty('--depth','18px');front.append(book);
+      front.append(originalCover());
       const inside=document.createElement('div');inside.className='opening-inside';
-      const mark=document.createElement('span');mark.textContent='LS / PORTFOLIO';inside.append(mark);
-      cover.append(front,inside);spread.append(left,copy,cover);scene.append(spread);
+      inside.append(originalCover());
+      cover.append(front,inside);spread.append(left,right,cover);scene.append(spread);
       dialog.replaceChildren(close,scene);
       dialog.classList.remove('is-opening');
       document.body.classList.add('book-dialog-open');
@@ -162,6 +120,24 @@
     });
 
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let arrivals=[];
+    function animateArrival(elements, bookMode=false) {
+      arrivals.forEach(a=>a.cancel());arrivals=[];
+      if(motion.matches) return;
+      elements.forEach((el,i)=>{
+        const alpha=bookMode?Number(el.style.opacity):1;
+        if(alpha<.12 || !el.animate) return;
+        const rise=22+(i%3)*4;
+        const animation=el.animate([
+          {offset:0,translate:'0 '+rise+'px',opacity:0},
+          {offset:.65,translate:'0 -4px',opacity:alpha},
+          {offset:.84,translate:'0 2px',opacity:alpha},
+          {offset:1,translate:'0 0',opacity:alpha}
+        ],{duration:760+(i%3)*55,delay:Math.min(i,5)*65,easing:'cubic-bezier(.22,.7,.22,1)',fill:'both'});
+        arrivals.push(animation);
+        animation.finished.then(()=>animation.cancel()).catch(()=>{});
+      });
+    }
     function mountShelf(container, items, heroShelf) {
       const stage = document.createElement('div');stage.className='book-stage';
       const controls = document.createElement('div');controls.className='book-controls';
@@ -184,7 +160,7 @@
       }
       function wrap(x,n){return ((x%n)+n)%n;}
       function index(){return list.length?wrap(Math.round(phase),list.length):0;}
-      function update(nextList) {
+      function update(nextList, animate=false) {
         const key=list[index()] && list[index()].key;
         list=nextList;books=[];shadows=[];stage.replaceChildren();lastIndex=-1;
         const at=list.findIndex(x=>x.key===key);phase=at>=0?at:0;target=null;pendingPreview=null;
@@ -196,6 +172,7 @@
           stage.append(book);books.push(book);
         });
         width=stage.clientWidth;render();
+        if(animate && !heroShelf && visible) animateArrival(books,true);
       }
       function render() {
         if(!list.length || !width) return;
@@ -220,6 +197,7 @@
           if(book.dataset.side!==sideName)book.dataset.side=sideName;
           book.style.transform='translate(-50%,-50%) translate3d('+x+'px,'+y+'px,'+z+'px) rotateY('+angle+'deg) scale('+scale+')';
           const alpha=opacity.toFixed(2), layer=String(100-Math.round(a*10)), interactive=opacity>=.12;
+          if(visible && a<2.3 && !book._coverImage.hasAttribute('src'))book._coverImage.src=book._coverImage.dataset.src;
           if(book._alpha!==alpha){book._alpha=alpha;book.style.opacity=alpha;}
           if(book._layer!==layer){book._layer=layer;book.style.zIndex=layer;}
           if(book._interactive!==interactive){
@@ -323,15 +301,27 @@
       views.append(button);return button;
     });
     works.querySelector('.works-head-tools').prepend(views);
+    let activeFilter=works.querySelector('.filter.active')?.dataset.filter;
+    works.querySelectorAll('.filter').forEach(button=>button.addEventListener('click',()=>{
+      if(button.dataset.filter===activeFilter) return;
+      activeFilter=button.dataset.filter;
+      if(works.classList.contains('list-mode'))requestAnimationFrame(()=>{
+        animateArrival([...masonry.querySelectorAll('.project:not([hidden])')]);
+      });
+    }));
     sources.forEach(({card,href})=>{
       card.addEventListener('click',event=>{
         if(works.classList.contains('list-mode') && !event.target.closest('a,button')) location.href=href;
       });
     });
-    let pending=false;
+    let pending=false, previous=sources.filter(x=>!x.card.hidden).map(x=>x.key).join('|');
     const observer=new MutationObserver(()=>{
       if(!pending){pending=true;requestAnimationFrame(()=>{
-        pending=false;workShelf.update(sources.filter(x=>!x.card.hidden));
+        pending=false;
+        const next=sources.filter(x=>!x.card.hidden), signature=next.map(x=>x.key).join('|');
+        if(signature!==previous){
+          previous=signature;workShelf.update(next,!works.classList.contains('list-mode'));
+        }
       });}
     });
     sources.forEach(x=>observer.observe(x.card,{attributes:true,attributeFilter:['hidden']}));

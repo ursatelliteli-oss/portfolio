@@ -41,7 +41,7 @@
     dialog.setAttribute('aria-labelledby','book-dialog-title');
     document.body.append(dialog);
     let returnFocus, openTimer;
-    function openPreview(item, trigger) {
+    function openPreview(item, trigger, sourceRect) {
       returnFocus = trigger;
       clearTimeout(openTimer);
       const close = document.createElement('button');
@@ -58,7 +58,10 @@
       face.append(img);
       const spine=document.createElement('div');spine.className='shelf-book-spine';spine.textContent=item.title;
       const top=document.createElement('div');top.className='shelf-book-top';
-      book.append(face,spine,top);scene.append(book);
+      const back=document.createElement('div');back.className='shelf-book-back';
+      const edge=document.createElement('div');edge.className='shelf-book-edge';
+      const bottom=document.createElement('div');bottom.className='shelf-book-bottom';
+      book.append(face,back,spine,edge,top,bottom);scene.append(book);
       const info=document.createElement('div');info.className='shelf-dialog-info';
       const title=document.createElement('h2');title.id='book-dialog-title';title.textContent=item.title;
       const note=window.caseNotes[item.key]||{};
@@ -68,26 +71,31 @@
       enter.append(bi('span','','View project details','查看项目详情'));
       const arrow=document.createElement('span');arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');enter.append(arrow);
       info.append(category,title,description,enter);panel.append(scene,info,close);dialog.replaceChildren(panel);
-      const start=trigger.getBoundingClientRect();
-      dialog.showModal();close.focus();
+      const start=sourceRect||trigger.getBoundingClientRect();
+      dialog.showModal();close.focus({preventScroll:true});
       document.body.classList.add('book-dialog-open');
       const end=scene.getBoundingClientRect();
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&end.width&&book.animate){
         const dx=start.left+start.width/2-end.left-end.width/2;
         const dy=start.top+start.height/2-end.top-end.height/2;
-        const angle=Math.acos(Math.min(.95,Math.max(.02,start.width/end.width)))*180/Math.PI;
-        const sy=Math.min(1,Math.max(.2,start.height/end.height));
-        // Animate a separate 3D object so the dialog never fades or flattens it.
+        const sy=Math.min(1,Math.max(.15,start.height/end.height));
+        const depth=Math.max(18,Math.min(64,start.width*.75));
+        // Keep all six faces in a separate 3D scene above the dialog.
         const flight=book.cloneNode(true);flight.classList.add('shelf-flight');
         flight.style.setProperty('--cover-color',item.color);
+        flight.style.setProperty('--book-depth',depth+'px');
+        flight.setAttribute('aria-hidden','true');
         Object.assign(flight.style,{left:end.left+'px',top:end.top+'px',width:end.width+'px',height:end.height+'px'});
         dialog.append(flight);book.style.visibility='hidden';
         const animation=flight.animate([
-          {transform:'translate3d('+dx+'px,'+dy+'px,0) perspective(1600px) rotateY('+angle+'deg) scaleY('+sy+')'},
-          {transform:'translate3d(0,0,0) perspective(1600px) rotateY(32deg) scaleY(1)',offset:.7},
-          {transform:'translate3d(0,0,0) perspective(1600px) rotateY(0deg) scaleY(1)'}
-        ],{duration:1150,easing:'cubic-bezier(.2,.65,.18,1)',fill:'both'});
-        const finish=()=>{flight.remove();book.style.visibility='';animation.cancel();};
+          {transform:'translate3d('+dx+'px,'+dy+'px,0) perspective(1900px) rotateY(90deg) scaleY('+sy+')',offset:0},
+          {transform:'translate3d('+dx*.72+'px,'+dy*.72+'px,0) perspective(1900px) rotateY(78deg) scaleY('+Math.min(1,sy*1.08)+')',offset:.18},
+          {transform:'translate3d('+dx*.22+'px,'+dy*.22+'px,0) perspective(1900px) rotateY(38deg) scaleY('+(.75+.25*sy)+')',offset:.57},
+          {transform:'translate3d(0,0,0) perspective(1900px) rotateY(-5deg) scaleY(1)',offset:.88},
+          {transform:'translate3d(0,0,0) perspective(1900px) rotateY(0deg) scaleY(1)',offset:1}
+        ],{duration:1550,easing:'cubic-bezier(.22,.55,.2,1)',fill:'both'});
+        let done=false;
+        const finish=()=>{if(done)return;done=true;flight.remove();book.style.visibility='';animation.cancel();dialog.removeEventListener('close',finish);};
         animation.finished.then(finish).catch(finish);
         dialog.addEventListener('close',finish,{once:true});
       }
@@ -304,8 +312,9 @@
       function reset(){clearTimeout(timer);clearTimeout(openTimer);hovered=pinned=centered=-1;lastX=null;layout();}
       function arm(){clearTimeout(timer);timer=setTimeout(()=>{pinned=-1;hovered=-1;layout();},10000);}
       function select(i,trigger){
+        const sourceRect=blocks[i].block.getBoundingClientRect();
         clearTimeout(timer);pinned=i;hovered=-1;layout();
-        openPreview(items[i],blocks[i].block);
+        openPreview(items[i],blocks[i].block,sourceRect);
       }
       function step(d){
         const current=hovered>=0?hovered:pinned;

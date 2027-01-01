@@ -566,3 +566,38 @@ body:has(.postcard-dialog[open]){overflow:hidden}
  .shelf-dialog-close{position:absolute;top:6px;right:6px;margin:0}
 }
 @media(prefers-reduced-motion:reduce){.shelf-dialog-panel:before{animation:none}}
+
+/* Six physical surfaces share the same depth during the turn. */
+.shelf-book{--book-depth:24px;transform-style:preserve-3d}
+.shelf-book-face,.shelf-book-back,.shelf-book-spine,.shelf-book-edge,
+.shelf-book-top,.shelf-book-bottom{
+ position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden
+}
+.shelf-book-face{inset:0;transform:translateZ(calc(var(--book-depth)/2))}
+.shelf-book-back{
+ inset:0;background:var(--cover-color);
+ transform:translateZ(calc(var(--book-depth)/-2)) rotateY(180deg)
+}
+.shelf-book-spine{
+ left:0;top:0;width:var(--book-depth);height:100%;transform-origin:left center;
+ transform:translateZ(calc(var(--book-depth)/-2)) rotateY(-90deg);
+ background:var(--cover-color);color:var(--ink,#191a18)
+}
+.shelf-book-edge{
+ right:0;top:0;width:var(--book-depth);height:100%;transform-origin:right center;
+ transform:translateZ(calc(var(--book-depth)/-2)) rotateY(90deg);
+ background:repeating-linear-gradient(90deg,#e5e0d7 0 2px,#d6d0c5 2px 3px)
+}
+.shelf-book-top,.shelf-book-bottom{
+ left:0;width:100%;height:var(--book-depth);
+ background:repeating-linear-gradient(0deg,#e5e0d7 0 2px,#d6d0c5 2px 3px);filter:none
+}
+.shelf-book-top{
+ top:0;transform-origin:top left;
+ transform:translateZ(calc(var(--book-depth)/-2)) rotateX(90deg)
+}
+.shelf-book-bottom{
+ bottom:0;transform-origin:bottom left;
+ transform:translateZ(calc(var(--book-depth)/-2)) rotateX(-90deg)
+}
+.shelf-flight{will-change:transform}

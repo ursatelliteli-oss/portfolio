@@ -80,11 +80,15 @@
         const dy=start.top+start.height/2-end.top-end.height/2;
         const sy=Math.min(1,Math.max(.15,start.height/end.height));
         const depth=Math.max(18,Math.min(64,start.width*.75));
-        // Keep all six faces in a separate 3D scene above the dialog.
+        // Move the closed book out of the shelf before opening its pages.
         const flight=book.cloneNode(true);flight.classList.add('shelf-flight');
         flight.style.setProperty('--cover-color',item.color);
+        flight.style.setProperty('--block-ink',item.ink);
         flight.style.setProperty('--book-depth',depth+'px');
         flight.setAttribute('aria-hidden','true');
+        const flightFace=flight.querySelector('.shelf-book-face');
+        const flightTitle=document.createElement('span');flightTitle.className='shelf-flight-title';
+        flightTitle.textContent=item.title;flightFace.replaceChildren(flightTitle);
         Object.assign(flight.style,{left:end.left+'px',top:end.top+'px',width:end.width+'px',height:end.height+'px'});
         dialog.append(flight);book.style.visibility='hidden';
         const animation=flight.animate([
@@ -93,11 +97,69 @@
           {transform:'translate3d('+dx*.22+'px,'+dy*.22+'px,0) perspective(1900px) rotateY(38deg) scaleY('+(.75+.25*sy)+')',offset:.57},
           {transform:'translate3d(0,0,0) perspective(1900px) rotateY(-5deg) scaleY(1)',offset:.88},
           {transform:'translate3d(0,0,0) perspective(1900px) rotateY(0deg) scaleY(1)',offset:1}
-        ],{duration:1550,easing:'cubic-bezier(.22,.55,.2,1)',fill:'both'});
+        ],{duration:850,easing:'cubic-bezier(.22,.55,.2,1)',fill:'both'});
+        const motions=[animation];let spread;
         let done=false;
-        const finish=()=>{if(done)return;done=true;flight.remove();book.style.visibility='';animation.cancel();dialog.removeEventListener('close',finish);};
-        animation.finished.then(finish).catch(finish);
+        const finish=()=>{
+          if(done)return;done=true;flight.remove();spread?.remove();book.style.visibility='';
+          motions.forEach(a=>a.cancel());dialog.removeEventListener('close',finish);
+        };
         dialog.addEventListener('close',finish,{once:true});
+        (async()=>{
+          try{
+            await animation.finished;if(done||!dialog.open)return finish();
+            spread=document.createElement('div');spread.className='shelf-flip-scene';
+            spread.setAttribute('aria-hidden','true');
+            Object.assign(spread.style,{left:end.left+'px',top:end.top+'px',width:end.width+'px',height:end.height+'px'});
+            const pages=document.createElement('div');pages.className='shelf-flip-spread';
+            spread.append(pages);dialog.append(spread);flight.remove();
+            const opening=pages.animate([
+              {transform:'perspective(1800px) rotateY(16deg) scaleX(.86)',opacity:.7},
+              {transform:'perspective(1800px) rotateY(0) scaleX(1)',opacity:1}
+            ],{duration:340,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});
+            motions.push(opening);
+            const turns=[];
+            for(let i=0;i<6;i++){
+              const sheet=document.createElement('div');sheet.className='shelf-flip-sheet';
+              sheet.style.zIndex=String(6-i);
+              const inner=document.createElement('div');inner.className='shelf-sheet-inner';
+              const tip=document.createElement('div');tip.className='shelf-sheet-tip';
+              [inner,tip].forEach((part,j)=>{
+                const front=document.createElement('div');front.className='shelf-sheet-front';
+                const backPage=document.createElement('div');backPage.className='shelf-sheet-back';
+                if(j===0){
+                  const mark=document.createElement('span');mark.className='shelf-sheet-mark';
+                  mark.textContent=item.title;front.append(mark);
+                }else{
+                  const mark=document.createElement('span');mark.className='shelf-sheet-number';
+                  mark.textContent=String(i+1).padStart(2,'0');front.append(mark);
+                }
+                part.append(front,backPage);
+              });
+              sheet.append(inner,tip);pages.append(sheet);
+              const turn=sheet.animate([
+                {transform:'rotateY(0deg)'},
+                {transform:'rotateY(-92deg)',offset:.48},
+                {transform:'rotateY(-179deg)'}
+              ],{duration:570,delay:220+i*145,easing:'cubic-bezier(.35,.05,.3,1)',fill:'both'});
+              const bend=tip.animate([
+                {transform:'rotateY(0deg)'},
+                {transform:'rotateY(-22deg)',offset:.45},
+                {transform:'rotateY(10deg)',offset:.78},
+                {transform:'rotateY(0deg)'}
+              ],{duration:570,delay:220+i*145,easing:'ease-in-out',fill:'both'});
+              motions.push(turn,bend);turns.push(turn,bend);
+            }
+            await Promise.all(turns.map(a=>a.finished));if(done||!dialog.open)return finish();
+            book.style.visibility='';
+            const reveal=book.animate([
+              {transform:'perspective(1600px) rotateY(9deg) scale(.94)',opacity:0},
+              {transform:'perspective(1600px) rotateY(0) scale(1)',opacity:1}
+            ],{duration:480,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});
+            const fade=spread.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'both'});
+            motions.push(reveal,fade);await reveal.finished;finish();
+          }catch(_){finish();}
+        })();
       }
     }
     dialog.addEventListener('click',e => {if(e.target===dialog) dialog.close();});
@@ -394,7 +456,7 @@
         img.style.setProperty('--fan-i',j);fan.append(img);
       });
       function loadFan(){fan.querySelectorAll('img[data-src]').forEach(img=>{img.src=img.dataset.src;delete img.dataset.src;});}
-      button.replaceChildren(fan,number,label);
+      button.replaceChildren(number,label);holder.append(fan);
       button.addEventListener('pointerenter',loadFan,{passive:true});
       button.addEventListener('focus',loadFan);
       button.addEventListener('click',()=>{

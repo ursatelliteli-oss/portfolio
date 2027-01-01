@@ -117,6 +117,12 @@
  .folder-results{gap:14px 10px;padding:14px 0}
  .books-ready.list-mode .masonry{gap:10px}
 }
+
+/* Match the clickable area to the folder silhouette. The preview fan
+   lives beside the tab so it can rise beyond this outline. */
+.folder-tabs .filters .folder-tab,.filters .folder-tab{
+ clip-path:polygon(0 0,44% 0,48% 22px,100% 22px,100% calc(100% + 25px),0 calc(100% + 25px))
+}
 @media(prefers-reduced-motion:reduce){
  .color-shelf.is-ready .color-block,.color-cover,.color-spine{transition:none!important}
 }
@@ -675,3 +681,46 @@ body:has(.postcard-dialog[open]){overflow:hidden}
  .folder-tabs .folder-holder[data-category="interaction"] .folder-tab{padding-left:calc(var(--folder-overlap) + 8px);padding-bottom:15px}
  .folder-tabs .folder-holder[data-category="interaction"] .folder-number{right:8px;bottom:17px}
 }
+
+.shelf-flight-title{
+ position:absolute;left:8%;right:8%;bottom:8%;color:var(--block-ink,#fff);
+ font:500 clamp(18px,2.5vw,38px)/1.08 Georgia,'Times New Roman',serif
+}
+.shelf-flip-scene{
+ position:fixed;z-index:6;pointer-events:none;perspective:1800px;
+ perspective-origin:50% 50%
+}
+.shelf-flip-spread{
+ position:absolute;inset:0;transform-style:preserve-3d;transform-origin:center;
+ background:linear-gradient(90deg,#e6e1d6 0%,#faf7ed 3%,#f5f1e6 46%,#d3ccbc 49.5%,#bdb4a2 50%,#f6f2e8 51.5%,#faf7ef 97%,#e6e0d4 100%);
+ box-shadow:0 14px 30px #191a1826
+}
+.shelf-flip-sheet{
+ position:absolute;left:50%;top:0;width:50%;height:100%;
+ transform-origin:left center;transform-style:preserve-3d
+}
+.shelf-sheet-front,.shelf-sheet-back{
+ position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+ background:linear-gradient(90deg,#dfd8c9,#f8f4e9 8%,#faf7ed 92%,#e4ddcf);
+ border-right:1px solid #d5cdbf
+}
+.shelf-sheet-back{
+ transform:rotateY(180deg);
+ background:linear-gradient(90deg,#e5dece,#f8f4e9 10%,#f5f0e4 90%,#d5ccba)
+}
+.shelf-sheet-inner,.shelf-sheet-tip{
+ position:absolute;top:0;width:50%;height:100%;transform-style:preserve-3d;transform-origin:left center
+}
+.shelf-sheet-inner{left:0}
+.shelf-sheet-tip{left:50%}
+.shelf-sheet-inner .shelf-sheet-front,.shelf-sheet-tip .shelf-sheet-front{
+ background:linear-gradient(90deg,#ded5c3,#f8f3e6 12%,#faf6eb 75%,#eee6d5);
+ border-right:0
+}
+.shelf-sheet-tip .shelf-sheet-front{border-right:1px solid #cfc4ae}
+.shelf-sheet-mark,.shelf-sheet-number{
+ position:absolute;color:#8c8170;font:500 clamp(9px,1vw,14px)/1.2 Georgia,serif
+}
+.shelf-sheet-mark{left:12%;top:12%}
+.shelf-sheet-number{right:10%;bottom:8%}
+@media(prefers-reduced-motion:reduce){.shelf-flip-scene,.shelf-flight{display:none}}

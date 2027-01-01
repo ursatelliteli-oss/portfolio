@@ -536,11 +536,15 @@ body:has(.postcard-dialog[open]){overflow:hidden}
 
 /* Keep the hovered folder readable above neighboring tabs. */
 /* The folder order stays fixed during hover, focus and selection. */
-.folder-tabs .folder-holder:nth-child(1){z-index:5!important}
-.folder-tabs .folder-holder:nth-child(2){z-index:2!important}
-.folder-tabs .folder-holder:nth-child(3){z-index:1!important}
-.folder-tabs .folder-holder:nth-child(4){z-index:3!important}
-.folder-tabs .folder-holder:nth-child(5){z-index:4!important}
+.folder-tabs .folder-holder[data-category="featured"]{--stack:5}
+.folder-tabs .folder-holder[data-category="research"]{--stack:4}
+.folder-tabs .folder-holder[data-category="product"]{--stack:3}
+.folder-tabs .folder-holder[data-category="all"]{--stack:2}
+.folder-tabs .folder-holder[data-category="interaction"]{--stack:1}
+.folder-tabs .folder-holder,.folder-tabs .folder-holder:hover,
+.folder-tabs .folder-holder:focus-within,.folder-tabs .folder-holder.is-open{
+ z-index:var(--stack)!important
+}
 .portrait-stack .portrait-front,.portrait-stack .portrait-back,
 .portrait-stack.is-flipped .portrait-front,.portrait-stack.is-flipped .portrait-back{
  transform:translate(9px,9px) rotate(3deg);transform-origin:center;
@@ -606,3 +610,68 @@ body:has(.postcard-dialog[open]){overflow:hidden}
  transform:translateZ(calc(var(--book-depth)/-2)) rotateX(-90deg)
 }
 .shelf-flight{will-change:transform}
+
+/* The shelf keeps its original positions and typography. Each book turns
+   around its spine as the existing slot expands. */
+.color-shelf .color-block{
+ background:transparent;box-shadow:none;overflow:hidden;
+ perspective:1500px;perspective-origin:0 50%;appearance:none
+}
+.color-book{
+ position:absolute;left:0;top:0;width:var(--book-width);height:100%;
+ display:block;transform-origin:left center;transform-style:preserve-3d;
+ transform:translateX(calc(var(--spine-depth) * .5)) rotateY(90deg);
+ transition:transform .9s cubic-bezier(.22,.65,.2,1);
+ pointer-events:none
+}
+.color-block.is-front .color-book{transform:translateX(0) rotateY(0deg)}
+.color-book-spine,.color-book-back,.color-book-edge,.color-book .color-cover{
+ position:absolute;display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden
+}
+.color-book-spine{
+ left:0;top:0;width:var(--spine-depth);height:100%;transform-origin:left center;
+ transform:translateZ(calc(var(--spine-depth) * -.5)) rotateY(-90deg);
+ background:var(--block-color);box-shadow:inset 1px 0 #0002
+}
+.color-book-spine .color-spine{opacity:1}
+.color-book-back{
+ inset:0;background:var(--block-color);
+ transform:translateZ(calc(var(--spine-depth) * -.5)) rotateY(180deg)
+}
+.color-book-edge{
+ right:0;top:0;width:var(--spine-depth);height:100%;transform-origin:right center;
+ transform:translateZ(calc(var(--spine-depth) * -.5)) rotateY(90deg);
+ background:var(--block-color);filter:brightness(.82)
+}
+.color-block .color-book .color-cover,.color-block.is-front .color-book .color-cover{
+ inset:0;opacity:1;transform:translateZ(calc(var(--spine-depth) * .5));
+ background:var(--block-color);color:var(--block-ink);transition:none
+}
+.color-book:before{
+ content:"";position:absolute;left:0;top:0;width:100%;height:var(--spine-depth);
+ transform-origin:top left;transform:translateZ(calc(var(--spine-depth) * -.5)) rotateX(90deg);
+ background:var(--block-color);filter:brightness(.9);backface-visibility:hidden
+}
+.color-book .cover-index{
+ position:absolute;top:7%;left:8%;font:500 10px/1 Arial,sans-serif;letter-spacing:.08em
+}
+.color-book .color-cover-title{
+ left:8%;right:8%;bottom:8%;font:500 clamp(19px,2.5vw,38px)/1.05 Georgia,'Times New Roman',serif;
+ letter-spacing:-.045em;overflow-wrap:break-word
+}
+.color-book .cover-type-1 .color-cover-title{font-family:var(--sans,Arial,sans-serif);font-weight:800;text-transform:uppercase}
+.color-book .cover-type-3 .color-cover-title{font-style:italic}
+@media(prefers-reduced-motion:reduce){.color-book{transition:none}}
+
+/* Leave the lower tab's label beyond the overlapping upper edge. */
+.folder-tabs .folder-holder[data-category="interaction"] .folder-tab{
+ padding-left:calc(var(--folder-overlap,48px) + 20px);padding-bottom:22px
+}
+.folder-tabs .folder-holder[data-category="interaction"] .folder-number{
+ top:auto;left:auto;right:20px;bottom:24px
+}
+@media(max-width:760px){
+ .folder-tabs{--folder-overlap:12px}
+ .folder-tabs .folder-holder[data-category="interaction"] .folder-tab{padding-left:calc(var(--folder-overlap) + 8px);padding-bottom:15px}
+ .folder-tabs .folder-holder[data-category="interaction"] .folder-number{right:8px;bottom:17px}
+}

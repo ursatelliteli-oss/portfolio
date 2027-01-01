@@ -263,7 +263,16 @@
         spineIndex.textContent=String(i+1).padStart(2,'0');
         const spineTitle=document.createElement('span');spineTitle.className='spine-title';spineTitle.textContent=item.title;
         spine.append(spineIndex,spineTitle);
-        block.append(spine);stage.append(block);
+        const book=document.createElement('span');book.className='color-book';
+        const spineFace=document.createElement('span');spineFace.className='color-book-spine';
+        const cover=document.createElement('span');cover.className='color-cover cover-type-'+([0,2,1,3,0,2,1,3,2,0,1,2,3][i]||0);
+        const coverIndex=document.createElement('span');coverIndex.className='cover-index';coverIndex.textContent=spineIndex.textContent;
+        const coverTitle=document.createElement('span');coverTitle.className='color-cover-title';coverTitle.textContent=item.title;
+        cover.append(coverIndex,coverTitle);
+        const back=document.createElement('span');back.className='color-book-back';
+        const edge=document.createElement('span');edge.className='color-book-edge';
+        spineFace.append(spine);book.append(cover,back,spineFace,edge);block.append(book);stage.append(block);
+        block.addEventListener('focus',()=>{hovered=i;layout();});
         block.addEventListener('click',()=>select(i,block));
         return {block,spineTitle};
       });
@@ -289,12 +298,15 @@
         const sum=items.reduce((n,_,i)=>n+(i===active?0:weights[i%weights.length]*Math.cos(angles[i])),0);
         const unit=(available-big)/sum;
         const widths=items.map((_,i)=>i===active?big:unit*weights[i%weights.length]);
+        const restSum=items.reduce((n,_,i)=>n+weights[i%weights.length],0);
         let cursor=0;
         blocks.forEach(({block},i)=>{
           const front=i===active;
           block.classList.toggle('is-front',front);block.classList.toggle('is-centered',centered>=0);
           block.setAttribute('aria-pressed',String(pinned===i));
           block.style.width=widths[i]+'px';
+          block.style.setProperty('--book-width',big>0?big+'px':Math.min(300,Math.max(100,available*.25))+'px');
+          block.style.setProperty('--spine-depth',(front?Math.max(8,available*weights[i%weights.length]/restSum):widths[i])+'px');
           const typeSize=Math.min(32,Math.max(4,(widths[i]*.84-2)/typeFactors[i]));
           block.style.setProperty('--spine-size',typeSize+'px');
           block.style.setProperty('--spine-small-size',Math.min(11,Math.max(4,(widths[i]*.82-2)/typeFactors[i]))+'px');
@@ -369,7 +381,7 @@
     }
     filterButtons.forEach((button,i)=>{
       const category=button.dataset.filter;
-      const holder=document.createElement('div');holder.className='folder-holder';
+      const holder=document.createElement('div');holder.className='folder-holder';holder.dataset.category=category;
       button.before(holder);holder.append(button);
       button.classList.add('folder-tab');button.setAttribute('aria-expanded','false');
       const number=document.createElement('span');number.className='folder-number';number.textContent=String(i+1).padStart(2,'0');

@@ -132,7 +132,12 @@
         const block=document.createElement('button');block.type='button';block.className='color-block';
         block.style.setProperty('--block-color',item.color);block.style.setProperty('--block-ink',item.ink);
         block.setAttribute('aria-label',item.title);
-        const spine=document.createElement('span');spine.className='color-spine';spine.textContent=item.title;
+        const spine=document.createElement('span');
+        spine.className='color-spine spine-type-'+([0,2,1,2,3,2,0,2,1,2,3,2,0][i]||0);
+        const spineIndex=document.createElement('span');spineIndex.className='spine-index';
+        spineIndex.textContent=String(i+1).padStart(2,'0');
+        const spineTitle=document.createElement('span');spineTitle.className='spine-title';spineTitle.textContent=item.title;
+        spine.append(spineIndex,spineTitle);
         const cover=document.createElement('span');cover.className='color-cover';
         const image=document.createElement('img');image.alt='';image.decoding='async';cover.append(image);
         const title=document.createElement('span');title.className='color-cover-title';title.textContent=item.title;cover.append(title);
@@ -160,6 +165,9 @@
           block.classList.toggle('is-front',front);block.classList.toggle('is-centered',centered>=0);
           block.setAttribute('aria-pressed',String(pinned===i));
           block.style.width=widths[i]+'px';
+          const longest=Math.max(...items[i].title.split(/\s+/).map(word=>word.length));
+          const typeSize=Math.min(32,Math.max(10,(widths[i]*.84)/(longest*.53)));
+          block.style.setProperty('--spine-size',typeSize+'px');
           block.style.height=bookHeights[i]+'px';
           const angle=angles[i],shift=angle<0?overhang[i]:0;
           block.style.bottom=(12+Math.max(0,widths[i]*Math.sin(angle)))+'px';
@@ -227,7 +235,7 @@
       button.classList.add('folder-tab');button.setAttribute('aria-expanded','false');
       const number=document.createElement('span');number.className='folder-number';number.textContent=String(i+1).padStart(2,'0');
       const label=document.createElement('span');label.className='folder-label';label.textContent=button.textContent;
-      const labels={featured:['Selected','精选'],all:['All','全部'],interaction:['Interaction','交互'],product:['Product','产品'],research:['Research','研究']};
+      const labels={featured:['Selected work','精选作品'],all:['All','全部'],interaction:['Interaction','交互'],product:['Product','产品'],research:['Research','研究']};
       label.dataset.en=labels[category][0];label.dataset.zh=labels[category][1];label.textContent=zh()?label.dataset.zh:label.dataset.en;
       const fan=document.createElement('span');fan.className='folder-fan';fan.setAttribute('aria-hidden','true');
       sources.filter(x=>matches(x,category)).slice(0,3).forEach((item,j)=>{

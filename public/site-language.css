@@ -1,12 +1,12 @@
 .language-switch{position:fixed;top:18px;right:clamp(16px,3vw,46px);z-index:1000;display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;min-width:78px;padding:0 13px;border:1px solid #7779;border-radius:30px;background:#f5f3eef2;color:#191a18;font:600 12px/1 Arial,"Microsoft YaHei",sans-serif;cursor:pointer;box-shadow:0 3px 14px #00000012;backdrop-filter:blur(12px)}
-.language-switch:hover{border-color:#2446ed;color:#2446ed}
-.language-switch:focus-visible,.replay-intro:focus-visible{outline:3px solid #2446ed;outline-offset:3px}
+.language-switch:hover{border-color:#e34522;color:#e34522}
+.language-switch:focus-visible,.replay-intro:focus-visible{outline:3px solid #e34522;outline-offset:3px}
 .language-switch svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5}
 .topbar{padding-right:105px}
 .cv-nav{padding-right:100px}
 body[data-project] .project-nav{padding-right:105px}
 .replay-intro{display:inline-flex;margin-top:16px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);padding:4px 0}
-.replay-intro:hover{color:var(--blue)}
+.replay-intro:hover{color:var(--accent)}
 .cv-summary{min-height:100svh;display:flex;align-items:center;padding:48px 0;border-top:1px solid var(--line)}
 .cv-summary>.wrap{width:min(1280px,calc(100% - 96px))}
 .summary-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:22px 0 30px}
@@ -21,7 +21,7 @@ body[data-project] .project-nav{padding-right:105px}
 .summary-item strong{font-size:clamp(15px,1.4vw,20px);font-weight:600;letter-spacing:-.035em}
 .summary-awards{grid-column:2 / -1}
 .summary-awards ul{display:flex;gap:12px 28px;flex-wrap:wrap;list-style:none;padding:0;margin:0}
-.summary-awards li:before{content:"✦";color:var(--blue);margin-right:8px}
+.summary-awards li:before{content:"✦";color:var(--accent);margin-right:8px}
 .works .masonry{columns:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
 .works .project{margin:0;display:flex;flex-direction:column}
 .works .project[hidden]{display:none}
@@ -52,3 +52,7 @@ body[data-project] .project-nav{padding-right:105px}
  .works .masonry{grid-template-columns:1fr;gap:20px}
 }
 @media print{.language-switch{display:none!important}}
+
+.language-switch{min-height:38px;min-width:88px;gap:8px;border:1px solid var(--line,#d0cec5);border-radius:20px;background:#f5f3eef7;font:600 14px/1.2 var(--sans,Arial,"Microsoft YaHei",sans-serif);backdrop-filter:none;box-shadow:0 3px 12px #191a1810}
+.language-switch svg{width:16px;height:16px}
+@media(max-width:760px){.language-switch{top:12px;right:12px;min-width:78px;min-height:34px;font-size:13px}}

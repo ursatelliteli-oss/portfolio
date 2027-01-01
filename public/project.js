@@ -48,6 +48,6 @@ function openSpread(source){if(window.projectExperience){window.projectExperienc
 // Load the shared language control after the project has rendered.
 if (document.currentScript && document.currentScript.src) {
   const languageScript = document.createElement('script');
-  languageScript.src = new URL('site-language.js', document.currentScript.src).href;
+  languageScript.src = new URL('site-language.js?v=13', document.currentScript.src).href;
   document.body.append(languageScript);
 }

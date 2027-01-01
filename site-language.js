@@ -1,9 +1,9 @@
 (() => {
   const scriptUrl = document.currentScript && document.currentScript.src;
-  if (!document.querySelector('link[href$="site-language.css"]') && scriptUrl) {
+  if (!document.querySelector('link[href*="site-language.css"]') && scriptUrl) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = new URL('site-language.css', scriptUrl).href;
+    css.href = new URL('site-language.css?v=13', scriptUrl).href;
     document.head.append(css);
   }
   const pairs = {
@@ -102,7 +102,10 @@
     observer.observe(document.body, {childList:true, subtree:true});
   }
   let timer;
-  const observer = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(apply, 50); });
+  const observer = new MutationObserver(records => {
+    if(!records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1))) return;
+    clearTimeout(timer);timer=setTimeout(apply,50);
+  });
   button.addEventListener('click', () => {
     lang = lang === 'en' ? 'zh' : 'en';
     try { localStorage.setItem('li-site-language', lang); } catch (_) {}

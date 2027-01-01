@@ -8,7 +8,7 @@
     leaving = true;
     try { sessionStorage.setItem('li-intro-seen', '1'); } catch (_) {}
     document.body.classList.add('leaving');
-    setTimeout(() => location.replace('home.html?v=12' + location.hash), 460);
+    setTimeout(() => location.replace('home.html?v=13' + location.hash), 460);
   }
   document.querySelector('.opening-enter').addEventListener('click', e => {
     e.preventDefault();
@@ -61,7 +61,7 @@
             shadow=2*Math.sin(p*Math.PI);
           }
         }
-        frames.push({offset:i/steps,transform:'translate3d('+x+'px,'+y+'px,0) rotate('+angle+'deg)',filter:'drop-shadow(0 '+shadow+'px '+shadow+'px #00167a44)'});
+        frames.push({offset:i/steps,transform:'translate3d('+x+'px,'+y+'px,0) rotate('+angle+'deg)',filter:'drop-shadow(0 '+shadow+'px '+shadow+'px #84220a44)'});
       }
       frames[frames.length-1]={offset:1,transform:'translate3d(0,0,0) rotate(0deg)',filter:'none'};
       return letter.animate(frames,{duration:duration*1000,delay:80+order*125,easing:'linear',fill:'both'});

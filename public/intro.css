@@ -7,7 +7,7 @@ body.intro-page{background:#f5f3ee;color:#10110f;overflow:hidden}
 .opening-enter svg{display:block;width:clamp(55px,15vw,260px);height:auto;transition:transform .3s cubic-bezier(.2,.75,.25,1)}
 .opening-enter:hover svg{transform:translate(5px,5px)}
 .opening-enter span{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
-.opening-panel{position:relative;overflow:hidden;isolation:isolate;container-type:inline-size;background:#1036ff;border-radius:clamp(24px,4vw,76px);color:#fff;transition:opacity .45s,transform .45s cubic-bezier(.2,.75,.25,1)}
+.opening-panel{position:relative;overflow:hidden;isolation:isolate;container-type:inline-size;background:#e34522;border-radius:clamp(24px,4vw,76px);color:#fff;transition:opacity .45s,transform .45s cubic-bezier(.2,.75,.25,1)}
 .letter-pile{position:absolute;right:0;bottom:0;width:min(60.33%,calc(90.2svh * 1.0439));aspect-ratio:666/638}
 .pile-letter{position:absolute;left:var(--x);top:var(--y);width:var(--w);line-height:0;transform-origin:center bottom;user-select:none}
 .pile-letter svg{display:block;width:100%;height:auto;overflow:visible}

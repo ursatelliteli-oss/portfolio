@@ -11,8 +11,8 @@
 .case-body h3{font-size:clamp(23px,2.3vw,36px);line-height:1.12;letter-spacing:-.055em;margin:0}
 .case-tags{display:flex;flex-wrap:wrap;gap:7px}
 .case-tag{font-size:11px;line-height:1.3;color:#51534d;border:1px solid #deddd7;background:#f7f7f4;border-radius:30px;padding:6px 10px}
-.case-read{display:inline-flex;align-items:center;justify-content:center;min-height:41px;padding:0 18px;border-radius:40px;background:#2446ed;color:white;font-size:13px;font-weight:700;box-shadow:0 5px 15px #2446ed30;margin-top:auto;transition:transform .2s,background .2s}
-.case-read:hover,.case-read:focus-visible{background:#1534d0;transform:translateY(-2px)}
+.case-read{display:inline-flex;align-items:center;justify-content:center;min-height:41px;padding:0 18px;border-radius:40px;background:#e34522;color:white;font-size:13px;font-weight:700;box-shadow:0 5px 15px #e3452230;margin-top:auto;transition:transform .2s,background .2s}
+.case-read:hover,.case-read:focus-visible{background:#bc3217;transform:translateY(-2px)}
 .summary-profile img{width:min(100%,230px);height:auto;aspect-ratio:1;object-fit:contain;object-position:center;background:#f3f3f3;border-radius:0}
 .section-directory{position:fixed;right:clamp(12px,1.2vw,24px);top:68px;z-index:50;display:flex;flex-direction:column;gap:3px;padding:5px;background:#f5f3eef2;border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 20px #191a1812;backdrop-filter:blur(12px)}
 .section-directory a{display:flex;align-items:center;gap:9px;min-height:32px;padding:0 9px;border-radius:10px;font-size:11px;color:var(--muted)}
@@ -32,7 +32,21 @@
 .fan-card{position:absolute;left:50%;bottom:12%;width:clamp(180px,26vw,355px);aspect-ratio:842/595;padding:0;border:1px solid #d8d6ce;border-radius:5px;background:#eae9e3;box-shadow:0 12px 25px #15151530;overflow:hidden;cursor:pointer;transform:translateX(-50%) translateX(var(--x,0%)) rotate(var(--r,0deg));z-index:var(--z,1);transition:transform .7s cubic-bezier(.2,.75,.25,1),box-shadow .4s;animation:none}
 .fan-card img{display:block;width:100%;height:100%;object-fit:contain}
 .fan-card[aria-pressed="true"]{box-shadow:0 15px 32px #15151542}
-.fan-card:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.fan-card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .gallery-autoplay{border:0;background:transparent;color:var(--muted);font-size:11px;text-decoration:underline;cursor:pointer;margin-left:4px}
 @media(max-width:640px){.fan-stage{height:205px}.fan-card{width:49vw;min-width:150px;bottom:15%}}
 @media(prefers-reduced-motion:reduce){.fan-card{transition:none!important}}
+
+.section-directory{right:clamp(16px,3vw,46px);top:68px;gap:3px;padding:4px;border-radius:18px;background:#f5f3eef7;backdrop-filter:none}
+.section-directory a{min-height:36px;padding:0 10px;gap:8px;font:600 14px/1.2 var(--sans,Arial,sans-serif)}
+.section-directory .directory-label{display:inline}
+.directory-number{font:600 14px/1.2 var(--sans,Arial,sans-serif);letter-spacing:0}
+.section-directory a[aria-current="location"],.section-directory a:hover{background:var(--accent);color:#fff}
+@media(max-width:1100px){
+ .section-directory a{justify-content:flex-start;padding:0 10px}
+}
+@media(max-width:760px){
+ .section-directory{top:59px;right:12px;flex-direction:row;border-radius:22px}
+ .section-directory a{min-height:32px;padding:0 8px;gap:5px;font-size:13px}
+ .directory-number{font-size:13px}
+}

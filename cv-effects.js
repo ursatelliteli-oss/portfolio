@@ -6,30 +6,39 @@
     const ctx=canvas.getContext('2d');
     if(ctx){
       let w=0,h=0,frame=0,last=null;
-      const points=[],colors=['#e34522','#ff8755','#b65bda','#4b83e8','#e7b934'];
+      const points=[],colors=['#e34522','#ff642e','#ff8738','#ffab55'];
       function resize(){w=innerWidth;h=innerHeight;canvas.width=w;canvas.height=h;}
       function draw(now){
         frame=0;ctx.clearRect(0,0,w,h);
         for(let i=points.length-1;i>=0;i--){
           const p=points[i],t=(now-p.born)/480;
           if(t>=1){points.splice(i,1);continue;}
-          ctx.globalAlpha=(1-t)*.8;ctx.fillStyle=p.color;
-          ctx.fillRect(p.x+p.dx*t,p.y+p.dy*t,p.size,p.size);
+          ctx.globalAlpha=(1-t)*.78;ctx.fillStyle=p.color;
+          ctx.save();ctx.translate(p.x+p.dx*t,p.y+p.dy*t);
+          ctx.rotate(p.angle+p.spin*t);
+          const r=p.size/2;
+          if(p.triangle){
+            ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r,r);ctx.lineTo(-r,r);ctx.closePath();ctx.fill();
+          }else ctx.fillRect(-r,-r,p.size,p.size);
+          ctx.restore();
         }
         ctx.globalAlpha=1;if(points.length)frame=requestAnimationFrame(draw);
       }
       function move(e){
         if(e.pointerType!=='mouse')return;
         const x=e.clientX,y=e.clientY,d=last?Math.hypot(x-last.x,y-last.y):0;
-        const count=Math.min(6,Math.max(1,Math.ceil(d/9))),born=performance.now();
+        const count=Math.min(4,Math.max(1,Math.ceil(d/18))),born=performance.now();
         for(let i=1;i<=count;i++){
           const t=i/count;
-          points.push({x:(last?last.x+(x-last.x)*t:x)+(Math.random()-.5)*12,
-            y:(last?last.y+(y-last.y)*t:y)+(Math.random()-.5)*12,
-            dx:(Math.random()-.5)*16,dy:Math.random()*12,size:1+Math.random()*3,
-            color:colors[Math.floor(Math.random()*colors.length)],born});
+          const cx=last?last.x+(x-last.x)*t:x,cy=last?last.y+(y-last.y)*t:y;
+          for(let j=0;j<3;j++)points.push({
+            x:cx+(Math.random()-.5)*19,y:cy+(Math.random()-.5)*19,
+            dx:(Math.random()-.5)*22,dy:Math.random()*15,size:5+Math.random()*9,
+            angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*1.5,triangle:Math.random()<.5,
+            color:colors[Math.floor(Math.random()*colors.length)],born
+          });
         }
-        if(points.length>65)points.splice(0,points.length-65);
+        if(points.length>72)points.splice(0,points.length-72);
         last={x,y};if(!frame)frame=requestAnimationFrame(draw);
       }
       resize();addEventListener('resize',resize,{passive:true});

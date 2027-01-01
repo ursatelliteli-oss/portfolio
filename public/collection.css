@@ -535,7 +535,12 @@ body:has(.postcard-dialog[open]){overflow:hidden}
 }
 
 /* Keep the hovered folder readable above neighboring tabs. */
-.folder-tabs .folder-holder:hover,.folder-tabs .folder-holder:focus-within{z-index:12!important}
+/* The folder order stays fixed during hover, focus and selection. */
+.folder-tabs .folder-holder:nth-child(1){z-index:5!important}
+.folder-tabs .folder-holder:nth-child(2){z-index:2!important}
+.folder-tabs .folder-holder:nth-child(3){z-index:1!important}
+.folder-tabs .folder-holder:nth-child(4){z-index:3!important}
+.folder-tabs .folder-holder:nth-child(5){z-index:4!important}
 .portrait-stack .portrait-front,.portrait-stack .portrait-back,
 .portrait-stack.is-flipped .portrait-front,.portrait-stack.is-flipped .portrait-back{
  transform:translate(9px,9px) rotate(3deg);transform-origin:center;

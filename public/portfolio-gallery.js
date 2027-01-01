@@ -37,7 +37,7 @@
       }
     });
     const dialog = document.createElement('dialog');
-    dialog.className = 'book-dialog';
+    dialog.className = 'shelf-dialog';
     dialog.setAttribute('aria-labelledby','book-dialog-title');
     document.body.append(dialog);
     let returnFocus, openTimer;
@@ -45,33 +45,45 @@
       returnFocus = trigger;
       clearTimeout(openTimer);
       const close = document.createElement('button');
-      close.type='button';close.className='book-dialog-close';close.textContent='×';
+      close.type='button';close.className='shelf-dialog-close';close.textContent='×';
       close.setAttribute('aria-label','Close / 关闭');
       close.addEventListener('click',() => dialog.close());
-      const scene=document.createElement('div');scene.className='open-book-scene';
-      const spread=document.createElement('div');spread.className='open-book';
-      spread.style.setProperty('--spread-ratio',item.key==='timeclip'?'1.7778':item.key==='eco-crowns'?'1.4136':'1.415');
-      function originalCover() {
-        const img=document.createElement('img');img.src=item.originalImage;img.alt='';img.decoding='async';img.draggable=false;
-        return img;
-      }
-      const artwork=document.createElement('div');artwork.className='spread-artwork';artwork.append(originalCover());
-      const title=document.createElement('h2');title.id='book-dialog-title';title.className='spread-project-title';
-      const enter=document.createElement('a');enter.href=item.href;enter.textContent=item.title+' ↗';
-      enter.setAttribute('aria-label',item.title+' · Enter project / 进入项目详情');
-      title.append(enter);artwork.append(title);
-      const cover=document.createElement('div');cover.className='opening-cover';
-      const front=document.createElement('div');front.className='opening-front';
-      front.append(originalCover());
-      const inside=document.createElement('div');inside.className='opening-inside';
-      cover.append(front,inside);spread.append(artwork,cover);scene.append(spread);
-      dialog.replaceChildren(close,scene);
-      dialog.classList.remove('is-opening');
-      document.body.classList.add('book-dialog-open');
+      const panel=document.createElement('div');panel.className='shelf-dialog-panel';
+      const scene=document.createElement('div');scene.className='shelf-book-scene';
+      scene.style.setProperty('--cover-ratio',item.key==='timeclip'?'1.7778':item.key==='eco-crowns'?'1.4136':'1.415');
+      scene.style.setProperty('--cover-color',item.color);
+      const book=document.createElement('div');book.className='shelf-book';
+      const face=document.createElement('div');face.className='shelf-book-face';
+      const img=document.createElement('img');img.src=item.originalImage;img.alt=item.title;img.decoding='async';img.draggable=false;
+      face.append(img);
+      const spine=document.createElement('div');spine.className='shelf-book-spine';spine.textContent=item.title;
+      const top=document.createElement('div');top.className='shelf-book-top';
+      book.append(face,spine,top);scene.append(book);
+      const info=document.createElement('div');info.className='shelf-dialog-info';
+      const title=document.createElement('h2');title.id='book-dialog-title';title.textContent=item.title;
+      const note=window.caseNotes[item.key]||{};
+      const category=bi('p','shelf-dialog-category',note.meta||'',note.metaZh||note.meta||'');
+      const description=bi('p','shelf-dialog-description',note.intro||note.line||'',note.introZh||note.lineZh||note.intro||'');
+      const enter=document.createElement('a');enter.href=item.href;enter.className='shelf-dialog-link';
+      enter.append(bi('span','','View project details','查看项目详情'));
+      const arrow=document.createElement('span');arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');enter.append(arrow);
+      info.append(category,title,description,enter);panel.append(scene,info);dialog.replaceChildren(close,panel);
+      const start=trigger.getBoundingClientRect();
       dialog.showModal();close.focus();
-      document.dispatchEvent(new Event('book-preview-change'));
-      const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?0:650;
-      openTimer=setTimeout(()=>{if(dialog.open)dialog.classList.add('is-opening');},delay);
+      document.body.classList.add('book-dialog-open');
+      const end=scene.getBoundingClientRect();
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&end.width&&book.animate){
+        const dx=start.left+start.width/2-end.left-end.width/2;
+        const dy=start.top+start.height/2-end.top-end.height/2;
+        const angle=Math.acos(Math.min(.95,Math.max(.02,start.width/end.width)))*180/Math.PI;
+        const sy=Math.min(1,Math.max(.2,start.height/end.height));
+        const animation=book.animate([
+          {transform:'translate3d('+dx+'px,'+dy+'px,0) scale(1,'+sy+') rotateY('+angle+'deg)',opacity:.95},
+          {transform:'translate3d(0,0,0) scale(.97) rotateY(24deg)',opacity:1,offset:.72},
+          {transform:'translate3d(0,0,0) scale(1) rotateY(0deg)',opacity:1}
+        ],{duration:1050,easing:'cubic-bezier(.2,.65,.18,1)'});
+        animation.finished.then(()=>animation.cancel()).catch(()=>{});
+      }
     }
     dialog.addEventListener('click',e => {if(e.target===dialog) dialog.close();});
     dialog.addEventListener('close',() => {
@@ -166,6 +178,32 @@
       viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close();});
       viewer.addEventListener('close',()=>portraitTrigger?.focus({preventScroll:true}));
       viewer.append(close,image,tabs);document.body.append(viewer);
+      const portraits=[...portraitStack.querySelectorAll('button[data-portrait]')];
+      let portraitIndex=0,portraitTimer=0,portraitVisible=false,portraitPaused=false;
+      const portraitMotion=matchMedia('(prefers-reduced-motion: reduce)');
+      function setPortrait(index){
+        portraitIndex=index;portraitStack.classList.toggle('is-flipped',index===1);
+        portraits.forEach(b=>{
+          const active=Number(b.dataset.portrait)===index;
+          b.tabIndex=active?0:-1;b.setAttribute('aria-hidden',String(!active));
+        });
+      }
+      function schedulePortrait(){
+        clearTimeout(portraitTimer);
+        if(!portraitVisible||portraitPaused||document.hidden||viewer.open||portraitMotion.matches)return;
+        portraitTimer=setTimeout(()=>{if(!viewer.open)setPortrait(1-portraitIndex);schedulePortrait();},5200);
+      }
+      portraitStack.addEventListener('pointerenter',()=>{portraitPaused=true;schedulePortrait();});
+      portraitStack.addEventListener('pointerleave',()=>{portraitPaused=false;schedulePortrait();});
+      portraitStack.addEventListener('focusin',()=>{portraitPaused=true;schedulePortrait();});
+      portraitStack.addEventListener('focusout',()=>{portraitPaused=portraitStack.matches(':hover');schedulePortrait();});
+      viewer.addEventListener('close',schedulePortrait);
+      document.addEventListener('visibilitychange',schedulePortrait);
+      portraitMotion.addEventListener('change',schedulePortrait);
+      new IntersectionObserver(entries=>{
+        portraitVisible=entries[0].isIntersecting;schedulePortrait();
+      },{threshold:.2}).observe(portraitStack);
+      setPortrait(0);
     }
 
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -176,7 +214,7 @@
       const prev=document.createElement('button');prev.type='button';prev.textContent='←';prev.setAttribute('aria-label','Previous / 上一个');
       const status=document.createElement('button');status.type='button';status.className='color-status';
       const next=document.createElement('button');next.type='button';next.textContent='→';next.setAttribute('aria-label','Next / 下一个');
-      const hint=bi('span','color-hint','Hover to expand · Click twice to open','悬停展开 · 再次点击打开');
+      const hint=bi('span','color-hint','Click a spine to open','点击书脊打开');
       controls.append(prev,status,next,hint);
       const replay=container.querySelector('.replay-intro');
       container.replaceChildren(stage,controls);if(replay)container.append(replay);
@@ -248,11 +286,8 @@
       function reset(){clearTimeout(timer);clearTimeout(openTimer);hovered=pinned=centered=-1;lastX=null;layout();}
       function arm(){clearTimeout(timer);timer=setTimeout(()=>{pinned=-1;hovered=-1;layout();},10000);}
       function select(i,trigger){
-        if(centered>=0)return;
-        if(pinned===i){
-          clearTimeout(timer);centered=i;layout();
-          openTimer=setTimeout(()=>{openPreview(items[i],trigger);centered=-1;hovered=-1;layout();arm();},motion.matches?0:850);
-        }else{pinned=i;hovered=-1;layout();arm();}
+        clearTimeout(timer);pinned=i;hovered=-1;layout();
+        openPreview(items[i],blocks[i].block);
       }
       function step(d){
         const current=hovered>=0?hovered:pinned;
@@ -261,7 +296,7 @@
       prev.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));
       status.addEventListener('click',()=>{
         const i=pinned>=0?pinned:hovered>=0?hovered:0;
-        if(pinned!==i){pinned=i;hovered=-1;layout();arm();}else select(i,status);
+        select(i,status);
       });
       stage.addEventListener('pointermove',e=>{
         if(e.pointerType!=='mouse'||centered>=0)return;
@@ -325,9 +360,26 @@
       button.addEventListener('focus',loadFan);
       button.addEventListener('click',()=>{
         if(!listMode&&selected===category){
-          selected=null;results.hidden=true;
+          selected=null;
           animations.forEach(a=>a.cancel());animations=[];
           filterButtons.forEach(b=>{b.setAttribute('aria-expanded','false');b.closest('.folder-holder').classList.remove('is-open');});
+          const origin=button.getBoundingClientRect();
+          const cards=[...results.querySelectorAll('.polaroid')];
+          if(motion.matches||!cards.length){results.hidden=true;return;}
+          const boxes=cards.map(c=>c.getBoundingClientRect());
+          const closing=cards.map((card,j)=>{
+            const box=boxes[j],dx=origin.left+origin.width/2-box.left-box.width/2;
+            const dy=origin.top-box.top-box.height/2;
+            return card.animate([
+              {opacity:1,transform:'rotate(var(--tilt))'},
+              {opacity:0,transform:'translate('+dx+'px,'+dy+'px) scale(.28)'}
+            ],{duration:650,delay:Math.min(cards.length-j-1,5)*35,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
+          });
+          animations=closing;
+          Promise.allSettled(closing.map(a=>a.finished)).then(()=>{
+            if(selected===null)results.hidden=true;
+            closing.forEach(a=>a.cancel());
+          });
           return;
         }
         selected=category;

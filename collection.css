@@ -443,3 +443,93 @@ body:has(.postcard-dialog[open]){overflow:hidden}
  .books-ready.list-mode .project:hover .project-image img,
  .books-ready.list-mode .project:focus-within .project-image img{transform:none!important}
 }
+
+/* The selected folder empties into the results below. */
+.folder-tabs .folder-holder:nth-child(2){grid-area:1 / 1 / 2 / 7;--folder-layer:2}
+.folder-tabs .folder-holder:nth-child(4){grid-area:1 / 7 / 2 / 13;--folder-layer:3}
+.folder-tabs .folder-holder:nth-child(5){grid-area:2 / 1 / 3 / 6;--folder-layer:4}
+.folder-tabs .folder-holder:nth-child(3){grid-area:2 / 6 / 3 / 13;--folder-layer:1}
+.folder-tabs .folder-holder:nth-child(2) .folder-tab,
+.folder-tabs .folder-holder:nth-child(5) .folder-tab{width:calc(100% + 48px)}
+.folder-tabs .folder-holder:nth-child(3) .folder-tab,
+.folder-tabs .folder-holder:nth-child(4) .folder-tab{width:100%}
+.folder-tabs .folder-holder:nth-child(4) .folder-number{top:10px}
+.folder-tabs .folder-holder:nth-child(3) .folder-number{top:27px}
+.folder-holder.is-open .folder-fan{display:none!important}
+@media(max-width:760px){
+ .folder-tabs .folder-holder:nth-child(2) .folder-tab,
+ .folder-tabs .folder-holder:nth-child(5) .folder-tab{width:calc(100% + 12px)}
+ .folder-tabs .folder-holder:nth-child(3) .folder-number{top:20px}
+ .folder-tabs .folder-holder:nth-child(4) .folder-number{top:7px}
+}
+
+/* One portrait is visible at a time. */
+.summary-profile .portrait-stack{
+ padding:0;width:min(100%,230px);aspect-ratio:.78;perspective:1000px;transform-style:preserve-3d
+}
+.portrait-stack .portrait-front,.portrait-stack .portrait-back{
+ position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;z-index:auto;
+ transform-origin:center bottom;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+ transition:transform .9s cubic-bezier(.22,.65,.18,1);overflow:hidden
+}
+.portrait-stack .portrait-front{transform:rotateX(0);pointer-events:auto}
+.portrait-stack .portrait-back{transform:rotateX(180deg);pointer-events:none}
+.portrait-stack.is-flipped .portrait-front{transform:rotateX(-180deg);pointer-events:none}
+.portrait-stack.is-flipped .portrait-back{transform:rotateX(0);pointer-events:auto}
+@media(max-width:640px){
+ .summary-profile .portrait-stack{width:84px}
+}
+
+/* The shelf opens into a cover and a compact information panel. */
+.shelf-dialog{
+ position:fixed;inset:0;margin:auto;width:min(1280px,calc(100vw - 48px));
+ max-width:none;max-height:none;padding:0;border:0;background:transparent;color:var(--ink,#191a18);overflow:visible
+}
+.shelf-dialog[open]::backdrop{animation:shelf-backdrop-in .6s ease both}
+@keyframes shelf-backdrop-in{from{background:transparent}to{background:#191a188f}}
+.shelf-dialog-panel{
+ position:relative;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);
+ align-items:center;gap:clamp(20px,3vw,42px);padding:clamp(24px,3vw,44px);
+ background:var(--paper,#f5f3ee);animation:shelf-panel-in .65s ease both
+}
+@keyframes shelf-panel-in{from{opacity:0}to{opacity:1}}
+.shelf-dialog-close{
+ position:absolute;right:8px;top:-36px;border:0;background:var(--paper,#f5f3ee);
+ color:var(--ink,#191a18);font:400 26px/1 Arial,sans-serif;width:32px;height:32px;cursor:pointer
+}
+.shelf-book-scene{min-width:0;aspect-ratio:var(--cover-ratio,1.415);perspective:1600px}
+.shelf-book{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.shelf-book-face{position:absolute;inset:0;transform:translateZ(7px);background:var(--cover-color);backface-visibility:hidden}
+.shelf-book-face img{display:block;width:100%;height:100%;object-fit:contain}
+.shelf-book-spine{
+ position:absolute;left:0;top:0;width:14px;height:100%;transform-origin:left center;
+ transform:translateZ(-7px) rotateY(-90deg);background:var(--cover-color);
+ color:white;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:flex-end;
+ padding:8px 0;font:500 7px/1 Arial,sans-serif;overflow:hidden
+}
+.shelf-book-top{
+ position:absolute;left:0;top:0;width:100%;height:14px;transform-origin:top left;
+ transform:translateZ(-7px) rotateX(90deg);background:var(--cover-color);filter:brightness(.8)
+}
+.shelf-dialog-info h2{margin:8px 0 12px;font:500 clamp(25px,3vw,44px)/1.06 Georgia,'Times New Roman',serif;letter-spacing:-.04em}
+.shelf-dialog-category{margin:0;color:var(--accent,#e34522);font:600 12px/1.4 var(--sans,Arial,sans-serif)}
+.shelf-dialog-description{margin:0 0 20px;color:var(--muted,#666);font:400 15px/1.6 var(--sans,Arial,sans-serif)}
+.shelf-dialog-link{display:inline-flex;align-items:center;gap:10px;color:var(--accent,#e34522);font:600 14px/1.2 var(--sans,Arial,sans-serif);text-decoration:none}
+.shelf-dialog-link span:last-child{font-size:24px;transition:transform .35s}
+.shelf-dialog-link:hover span:last-child,.shelf-dialog-link:focus-visible span:last-child{transform:translate(3px,-3px)}
+@media(max-width:700px){
+ .shelf-dialog{width:calc(100vw - 28px);max-height:88vh;overflow:auto}
+ .shelf-dialog-panel{grid-template-columns:1fr;gap:16px;padding:18px}
+ .shelf-dialog-close{position:sticky;top:0;float:right;margin:0 0 -32px;z-index:2}
+ .shelf-dialog-description{font-size:14px;margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .portrait-stack .portrait-front,.portrait-stack .portrait-back{transition:none}
+ .shelf-dialog-panel,.shelf-dialog[open]::backdrop{animation:none}
+}
+.color-block.is-front .color-spine{opacity:1}
+.color-block.is-front .color-cover{opacity:0}
+@media(max-width:600px){
+ .color-hint{font-size:12px}
+ .color-hint:after,html[lang^="zh"] .color-hint:after{content:none}
+}

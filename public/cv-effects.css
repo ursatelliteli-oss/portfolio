@@ -1,0 +1,8 @@
+.cv-noise{position:fixed;inset:0;z-index:100;pointer-events:none}
+.cv-lens-word{
+ display:inline-block;transform:var(--lens-transform,none);transform-origin:center;
+ transition:transform .18s cubic-bezier(.2,.65,.2,1);vertical-align:baseline
+}
+@media(prefers-reduced-motion:reduce),(pointer:coarse){
+ .cv-noise{display:none}.cv-lens-word{transform:none!important;transition:none}
+}

@@ -411,3 +411,35 @@ body:has(.postcard-dialog[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){
  .postcard-flipper.is-animating,.polaroid,.postcard-arrow{transition:none!important}
 }
+
+/* Interaction sits behind the other folders, including on hover. */
+.folder-tabs .folder-holder:nth-child(3){--folder-layer:1}
+.folder-tabs .folder-holder:nth-child(2){--folder-layer:2}
+.folder-tabs .folder-holder:nth-child(4){--folder-layer:3}
+.folder-tabs .folder-holder:nth-child(5){--folder-layer:4}
+.folder-tabs .folder-holder:nth-child(1){--folder-layer:5}
+.folder-tabs .folder-holder:nth-child(3):hover,
+.folder-tabs .folder-holder:nth-child(3):focus-within{transform:translateY(-3px)}
+
+/* List feedback stays inside each cover. */
+.books-ready.list-mode .project .project-open{
+ opacity:0;visibility:hidden;transform:translateY(5px);
+ background:var(--accent,#e34522);color:white;border:0;border-radius:0;
+ transition:opacity .35s ease,transform .45s cubic-bezier(.22,.65,.2,1),visibility .35s;
+}
+.books-ready.list-mode .project:hover .project-open,
+.books-ready.list-mode .project:focus-within .project-open{
+ opacity:1;visibility:visible;transform:translateY(0)
+}
+.books-ready.list-mode .project-image img{transition:transform .65s cubic-bezier(.22,.65,.2,1),filter .5s ease}
+.books-ready.list-mode .project:hover .project-image img,
+.books-ready.list-mode .project:focus-within .project-image img{transform:scale(1.035)!important;filter:brightness(1.035)}
+.books-ready.list-mode .case-body h3{transition:color .35s ease}
+.books-ready.list-mode .project:hover .case-body h3,
+.books-ready.list-mode .project:focus-within .case-body h3{color:var(--accent,#e34522)}
+@media(prefers-reduced-motion:reduce){
+ .books-ready.list-mode .project .project-open,
+ .books-ready.list-mode .project-image img,.books-ready.list-mode .case-body h3{transition:none!important}
+ .books-ready.list-mode .project:hover .project-image img,
+ .books-ready.list-mode .project:focus-within .project-image img{transform:none!important}
+}

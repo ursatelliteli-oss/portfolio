@@ -86,23 +86,21 @@
       close.addEventListener('click',() => dialog.close());
       const scene=document.createElement('div');scene.className='open-book-scene';
       const spread=document.createElement('div');spread.className='open-book';
-      spread.style.setProperty('--spread-ratio',item.key==='timeclip'?'3.5556':item.key==='eco-crowns'?'2.8272':'2.83');
+      spread.style.setProperty('--spread-ratio',item.key==='timeclip'?'1.7778':item.key==='eco-crowns'?'1.4136':'1.415');
       function originalCover() {
         const img=document.createElement('img');img.src=item.originalImage;img.alt='';img.decoding='async';img.draggable=false;
         return img;
       }
-      const left=document.createElement('div');left.className='spread-page spread-page-left';left.append(originalCover());
-      const right=document.createElement('div');right.className='spread-page spread-page-right';right.append(originalCover());
+      const artwork=document.createElement('div');artwork.className='spread-artwork';artwork.append(originalCover());
       const title=document.createElement('h2');title.id='book-dialog-title';title.className='spread-project-title';
       const enter=document.createElement('a');enter.href=item.href;enter.textContent=item.title+' ↗';
       enter.setAttribute('aria-label',item.title+' · Enter project / 进入项目详情');
-      title.append(enter);right.append(title);
+      title.append(enter);artwork.append(title);
       const cover=document.createElement('div');cover.className='opening-cover';
       const front=document.createElement('div');front.className='opening-front';
       front.append(originalCover());
       const inside=document.createElement('div');inside.className='opening-inside';
-      inside.append(originalCover());
-      cover.append(front,inside);spread.append(left,right,cover);scene.append(spread);
+      cover.append(front,inside);spread.append(artwork,cover);scene.append(spread);
       dialog.replaceChildren(close,scene);
       dialog.classList.remove('is-opening');
       document.body.classList.add('book-dialog-open');

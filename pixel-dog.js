@@ -118,12 +118,14 @@
   function hide() {
     clearTimeout(stop); cancelAnimationFrame(frame); frame = 0;
     last = null; samples = [];
-    document.documentElement.classList.remove('has-pixel-cursor');
     arrow.classList.remove('is-visible', 'is-action');
     dog.classList.remove('is-visible', 'is-walking');
     pool.forEach(pixel => { pixel.style.opacity = '0'; });
   }
   addEventListener('pointermove', move, {passive:true});
-  document.documentElement.addEventListener('pointerleave', hide);
+  // Layout changes under a stationary pointer must not reveal the system cursor.
+  document.addEventListener('pointerout', e => { if (!e.relatedTarget) hide(); });
+  document.addEventListener('pointerover', move, {passive:true});
+  document.addEventListener('pointerdown', move, {passive:true});
   document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); });
 })();

@@ -75,3 +75,7 @@ html.has-pixel-cursor dialog::backdrop{cursor:none}
 }
 .zoom .zoom-close{background:#242522;color:white;border-color:#ffffff66}
 .zoom .zoom-close:hover,.zoom .zoom-close:focus-visible{transform:none;background:#e34522;border-color:#e34522}
+
+html.has-pixel-cursor,html.has-pixel-cursor *,html.has-pixel-cursor *::before,
+html.has-pixel-cursor *::after,html.has-pixel-cursor .work-view-switch,
+html.has-pixel-cursor .work-view-switch *{cursor:none!important}

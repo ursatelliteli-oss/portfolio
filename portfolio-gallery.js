@@ -35,20 +35,6 @@
       image.addEventListener('error',()=>{image.src=item.originalImage;},{once:true});
       image.src=item.thumbnail;
     }
-    function warmPreviews(){
-      if(navigator.connection?.saveData)return;
-      let index=0;
-      const idle=window.requestIdleCallback
-        ? fn=>window.requestIdleCallback(fn,{timeout:2500})
-        : fn=>setTimeout(fn,500);
-      function batch(){
-        for(let n=0;n<2&&index<sources.length;n++)warmThumb(sources[index++]);
-        if(index<sources.length)idle(batch);
-      }
-      idle(batch);
-    }
-    if(document.readyState==='complete')warmPreviews();
-    else window.addEventListener('load',warmPreviews,{once:true});
     const zh = () => document.documentElement.lang.startsWith('zh');
     function bi(tag, cls, en, cn) {
       const el = document.createElement(tag);
@@ -571,7 +557,7 @@
       const cards=[];
       orderedItems(category).forEach((item,i)=>{
         const card=document.createElement('button');card.type='button';card.className='polaroid';
-        card.style.setProperty('--tilt',[-3,2,-1,3,0,-2][i%6]+'deg');
+        card.style.setProperty('--tilt','0deg');
         const image=document.createElement('img');image.alt='';image.loading=i<4?'eager':'lazy';setThumb(image,item);
         const caption=document.createElement('div');caption.className='polaroid-caption';
         const title=document.createElement('strong');title.textContent=item.title;
@@ -591,7 +577,7 @@
           const dy=origin.top-box.top-box.height/2;
           const a=card.animate([
             {opacity:0,transform:'translate('+dx+'px,'+(dy+12)+'px) scale(.32) rotate(0deg)'},
-            {opacity:1,transform:'translate('+dx+'px,'+(dy-55)+'px) scale(.56) rotate(-5deg)',offset:.28},
+            {opacity:1,transform:'translate('+dx+'px,'+(dy-55)+'px) scale(.56) rotate(0deg)',offset:.28},
             {opacity:1,transform:'translateY(-2px) scale(1) rotate(var(--tilt))',offset:.84},
             {opacity:1,transform:'translateY(0) scale(1) rotate(var(--tilt))'}
           ],{duration:1150,delay:Math.min(i,7)*85,easing:'cubic-bezier(.25,.65,.25,1)',fill:'both'});

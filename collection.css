@@ -772,3 +772,8 @@ body:has(.postcard-dialog[open]){overflow:hidden}
  .shelf-dialog-content,.postcard-layout{max-height:calc(min(80dvh,100dvh - 128px) - 70px)}
  .shelf-dialog-content{grid-template-columns:1fr;gap:16px}
 }
+
+.folder-results .polaroid,.folder-results .polaroid:hover,
+.folder-results .polaroid:focus-visible,.folder-results .polaroid:active{
+ transform:none;
+}

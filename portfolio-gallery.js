@@ -629,6 +629,7 @@
         filterButtons.forEach(b=>{b.setAttribute('aria-expanded','false');b.closest('.folder-holder').classList.remove('is-open');});
         listMode=mode==='list';works.classList.toggle('list-mode',listMode);
         buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+        animateRail(mode==='folders'?0:1);
         results.hidden=listMode||!selected;
         if(listMode){
           const category=selected||'featured';
@@ -637,23 +638,43 @@
         }
       });views.append(button);return button;
     });
-    let drag=null, suppressClick=false;
-    function setRailPosition(value){
-      views.style.setProperty('--drag-position',String(Math.max(0,Math.min(1,value))));
+    let drag=null, suppressClick=false, railValue=0, railFrame=0;
+    function setRailPosition(value,stretch=1){
+      railValue=Math.max(0,Math.min(1,value));
+      views.style.setProperty('--drag-position',String(railValue));
+      views.style.setProperty('--rail-stretch',String(stretch));
+    }
+    function animateRail(target){
+      cancelAnimationFrame(railFrame);
+      const from=railValue;
+      if(motion.matches||Math.abs(target-from)<.001){setRailPosition(target);return;}
+      let start;
+      function tick(now){
+        if(start===undefined)start=now;
+        const t=Math.min(1,(now-start)/480);
+        const eased=1-Math.pow(1-t,3);
+        setRailPosition(from+(target-from)*eased,1+Math.sin(Math.PI*t)*.22);
+        if(t<1)railFrame=requestAnimationFrame(tick);
+        else setRailPosition(target);
+      }
+      railFrame=requestAnimationFrame(tick);
     }
     function railPosition(x){
-      const r=views.getBoundingClientRect(), inset=22;
-      return (x-r.left-inset)/Math.max(1,r.width-2*inset);
+      const r=views.getBoundingClientRect(), inset=6;
+      return (x-r.left-inset-(r.width-2*inset)/4)/Math.max(1,(r.width-2*inset)/2);
     }
     views.addEventListener('pointerdown',e=>{
       if(e.button!==0)return;
-      drag={id:e.pointerId,x:e.clientX,moved:false};
+      cancelAnimationFrame(railFrame);
+      drag={id:e.pointerId,x:e.clientX,moved:false,last:railValue};
     });
     window.addEventListener('pointermove',e=>{
       if(!drag||drag.id!==e.pointerId)return;
       if(!drag.moved&&Math.abs(e.clientX-drag.x)<5)return;
       if(!drag.moved){drag.moved=true;views.classList.add('is-dragging');}
-      setRailPosition(railPosition(e.clientX));
+      const value=Math.max(0,Math.min(1,railPosition(e.clientX)));
+      setRailPosition(value,1+Math.min(.2,Math.abs(value-drag.last)*2));
+      drag.last=value;
     },{passive:true});
     function finishRail(e,cancelled){
       if(!drag||drag.id!==e.pointerId)return;
@@ -662,13 +683,14 @@
         const index=railPosition(e.clientX)>=.5?1:0;
         suppressClick=true;
         if(buttons[index].getAttribute('aria-pressed')!=='true')buttons[index].click();
+        else animateRail(index);
         suppressClick=false;
-        // Prevent the browser's trailing click from choosing a different button.
         views.dataset.blockClick='true';
         setTimeout(()=>delete views.dataset.blockClick,0);
+      }else{
+        animateRail(buttons[1].getAttribute('aria-pressed')==='true'?1:0);
       }
       views.classList.remove('is-dragging');
-      views.style.removeProperty('--drag-position');
     }
     window.addEventListener('pointerup',e=>finishRail(e,false));
     window.addEventListener('pointercancel',e=>finishRail(e,true));

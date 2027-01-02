@@ -355,3 +355,63 @@ html[lang] .works .work-view-switch .work-view-button[aria-pressed]{
 @media(prefers-reduced-motion:reduce){
  .works .work-view-switch .work-view-button[aria-pressed]{transition:none!important}
 }
+
+
+/* Align captions with the left edge of each cover in list view. */
+.works.books-ready.list-mode .project .case-body{
+ padding-left:0!important;padding-right:32px!important;
+}
+.works.books-ready.list-mode .case-body h3,
+.works.books-ready.list-mode .project:hover .case-body h3,
+.works.books-ready.list-mode .project:focus-within .case-body h3{
+ margin-left:0!important;transform:none!important;
+}
+.works.books-ready.list-mode .case-body .card-subtitle{margin-left:0!important}
+
+/* A single capsule with an elastic moving thumb. */
+.works .work-view-switch{
+ --rail-width:250px;--rail-height:48px;--rail-inset:5px;
+ --thumb-width:calc((var(--rail-width) - 2 * var(--rail-inset) - 2px) / 2);
+ --rail-stretch:1;
+ width:var(--rail-width);height:var(--rail-height);
+ background:color-mix(in srgb,var(--accent,#e34522) calc((1 - var(--rail-position)) * 100%),white)!important;
+ border:1px solid color-mix(in srgb,var(--accent,#e34522) calc((1 - var(--rail-position)) * 100%),#d5d1c9)!important;
+ overflow:hidden;
+}
+.works .work-view-switch:before{content:none!important}
+.works .work-view-switch:after,
+.works .work-view-switch:has(.work-view-button:last-child[aria-pressed="true"]):after{
+ content:"";position:absolute;left:var(--rail-inset);top:var(--rail-inset);
+ width:var(--thumb-width);height:calc(100% - 2 * var(--rail-inset));
+ border-radius:999px;box-shadow:none;
+ background:color-mix(in srgb,white calc((1 - var(--rail-position)) * 100%),var(--accent,#e34522));
+ transform:translateX(calc(var(--rail-position) * var(--thumb-width))) scaleX(var(--rail-stretch));
+ transition:none;pointer-events:none;
+}
+.works .work-view-switch .work-view-button[aria-pressed],
+html[lang] .works .work-view-switch .work-view-button[aria-pressed]{
+ z-index:1;justify-content:center;padding:0!important;
+ font-size:15px!important;letter-spacing:0;
+ color:#fff!important;transition:color .25s ease,font-size .35s ease;
+}
+.works .work-view-switch:has(.work-view-button:last-child[aria-pressed="true"]) .work-view-button:first-child{color:#625e58!important}
+.works .work-view-switch .work-view-button[aria-pressed="true"],
+html[lang] .works .work-view-switch .work-view-button[aria-pressed="true"]{
+ color:var(--accent,#e34522)!important;font-size:17px!important;
+}
+.works .work-view-switch.is-dragging .work-view-button{transition:none!important}
+@media(max-width:640px){
+ .works .work-view-switch{--rail-width:210px;--rail-height:42px;--rail-inset:4px}
+ .works .work-view-switch .work-view-button[aria-pressed],
+ html[lang] .works .work-view-switch .work-view-button[aria-pressed]{font-size:13px!important}
+ .works .work-view-switch .work-view-button[aria-pressed="true"],
+ html[lang] .works .work-view-switch .work-view-button[aria-pressed="true"]{font-size:15px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .works .work-view-switch .work-view-button[aria-pressed]{transition:none!important}
+}
+
+.works .work-view-switch:has(.work-view-button:last-child[aria-pressed="true"]) .work-view-button:last-child,
+html[lang] .works .work-view-switch:has(.work-view-button:last-child[aria-pressed="true"]) .work-view-button:last-child{
+ color:white!important;
+}

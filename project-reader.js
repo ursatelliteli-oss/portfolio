@@ -23,6 +23,17 @@
   }
   document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') warm(e.target); }, {passive:true});
   document.addEventListener('focusin', e => warm(e.target));
+  // A preview opened by touch can warm its destination before the next tap.
+  if ('MutationObserver' in window) {
+    const previews = new MutationObserver(records => {
+      for (const record of records) for (const node of record.addedNodes) {
+        if (!(node instanceof Element)) continue;
+        const links = node.matches('a[href]') ? [node] : node.querySelectorAll('a[href]');
+        for (const link of links) if (link.closest('dialog[open]')) warm(link);
+      }
+    });
+    previews.observe(document.body, {childList:true, subtree:true});
+  }
   // Cards without an anchor still navigate on a single tap.
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button !== 0 || e.target.closest('a,button')) return;

@@ -13,6 +13,7 @@ const portfolioProjects={
   'cerebotune-serenity':{name:'CereboTune Serenity',zh:'CereboTune Serenity',line:'A quieter audio experience for moments of calm.',lineZh:'为平静时刻设计的声音体验。',meta:'Product design · Audio experience',metaZh:'产品设计 · 音频体验',intro:'A product design project exploring CereboTune Serenity through research, interaction and product presentation.',introZh:'围绕 CereboTune Serenity 展开的产品设计项目，涵盖研究、交互与产品呈现。',context:'The complete Figma board presents the concept, design development and final product experience.',contextZh:'完整 Figma 画板呈现概念、设计发展过程与最终产品体验。',role:'Product design · Interaction · Visual communication',roleZh:'产品设计 · 交互设计 · 视觉传达',outcome:'A cohesive concept for a calm, approachable audio experience.',outcomeZh:'构建一套安静、亲和的音频体验概念。',pages:['cerebotune-serenity-detail.png']},
   'targeting-x-bionic':{name:'Targeting X-BIONIC',zh:'Targeting X-BIONIC',line:'A brand research study on performance, innovation and human potential.',lineZh:'关于运动表现、创新与人体潜能的品牌研究。',meta:'Brand design research · Sports technology',metaZh:'品牌设计研究 · 运动科技',intro:'A research project examining how X-BIONIC communicates engineering, athletic performance and human potential.',introZh:'研究 X-BIONIC 如何传达工程创新、运动表现与人体潜能。',context:'The complete 20-slide deck presents brand research, positioning, communication and visual analysis.',contextZh:'完整 20 页演示文稿呈现品牌研究、定位、传播与视觉分析。',role:'Brand research · Strategic analysis · Visual storytelling',roleZh:'品牌研究 · 策略分析 · 视觉叙事',outcome:'A comprehensive research presentation connecting the brand’s engineering story with real athletic experience.',outcomeZh:'通过完整研究展示品牌工程故事与真实运动体验之间的联系。',pages:Array.from({length:20},(_,i)=>`xbionic-${String(i+1).padStart(2,'0')}.png`)},
 };
+window.portfolioProjects=portfolioProjects;
 const projectKey=document.body.dataset.project;const project=portfolioProjects[projectKey];
 function renderProject(){
   document.documentElement.lang='en';
@@ -39,7 +40,7 @@ if(project){
   document.title=`${project.name} — Li Sixuan Portfolio`;
   document.querySelector('meta[name="description"]').content=project.intro;
   const list=document.querySelector('.spread-list');
-  project.pages.forEach((page,index)=>{const fig=document.createElement('figure');fig.className='spread';const button=document.createElement('button');button.className='spread-button';button.type='button';button.dataset.openLabel='OPEN SPREAD ↗';button.setAttribute('aria-label',`View ${project.name} page ${index+1}`);const img=document.createElement('img');img.src=`../assets/figma-projects/${page}`;img.alt=`${project.name} · ${page}`;img.loading=index===0?'eager':'lazy';img.decoding='async';button.append(img);button.addEventListener('click',()=>openSpread(img));const cap=document.createElement('figcaption');cap.innerHTML=`<span class="spread-caption">Original project page ${String(index+1).padStart(2,'0')}</span><span>${String(index+1).padStart(2,'0')}</span>`;fig.append(button,cap);list.append(fig);});
+  project.pages.forEach((page,index)=>{const fig=document.createElement('figure');fig.className='spread';const button=document.createElement('button');button.className='spread-button';button.type='button';button.dataset.openLabel='OPEN SPREAD ↗';button.setAttribute('aria-label',`View ${project.name} page ${index+1}`);const img=document.createElement('img');img.src=`../assets/figma-projects/${page}`;img.alt=`${project.name} · ${page}`;img.loading=index===0?'eager':'lazy';img.decoding='async';const size=window.portfolioPageSizes?.[page];if(size){img.width=size[0];img.height=size[1];}if(index===0)img.fetchPriority='high';button.append(img);button.addEventListener('click',()=>openSpread(img));const cap=document.createElement('figcaption');cap.innerHTML=`<span class="spread-caption">Original project page ${String(index+1).padStart(2,'0')}</span><span>${String(index+1).padStart(2,'0')}</span>`;fig.append(button,cap);list.append(fig);});
   const all=Object.keys(portfolioProjects),at=all.indexOf(projectKey),prev=all[(at-1+all.length)%all.length],next=all[(at+1)%all.length];
   document.querySelector('[data-prev]').href=`${prev}.html`;document.querySelector('[data-next]').href=`${next}.html`;
   const exit=document.createElement('a');
@@ -54,9 +55,3 @@ if(project){
   }else document.querySelectorAll('.spread').forEach(el=>el.classList.add('visible'));
 }else{document.querySelector('main').innerHTML='<div class="wrap"><h1>Project not found.</h1><a href="../index.html#works">Back to works</a></div>';}
 function openSpread(source){if(window.projectExperience){window.projectExperience.openSpread(source)}else{window.open(source.src,'_blank','noopener')}}
-// Load the shared language control after the project has rendered.
-if (document.currentScript && document.currentScript.src) {
-  const languageScript = document.createElement('script');
-  languageScript.src = new URL('site-language.js?v=34', document.currentScript.src).href;
-  document.body.append(languageScript);
-}

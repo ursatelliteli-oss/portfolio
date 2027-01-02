@@ -39,7 +39,7 @@
   const trail = document.createElement('div');
   trail.className = 'dog-trail';
   trail.setAttribute('aria-hidden', 'true');
-  const pool = Array.from({length: 28}, () => {
+  const pool = Array.from({length: 64}, () => {
     const pixel = document.createElement('i');
     trail.append(pixel);
     return pixel;
@@ -53,9 +53,8 @@
       const p = samples[i];
       if (!p) { pixel.style.opacity = '0'; return; }
       const age = Math.max(0, (now - p.time) / 420);
-      pixel.style.transform = 'translate3d(' + p.x + 'px,' + p.y + 'px,0) rotate(' + p.angle + 'rad)';
+      pixel.style.transform = 'translate3d(' + (p.x - 2.5) + 'px,' + (p.y - 9) + 'px,0) rotate(' + p.angle + 'rad) scale(' + (1 - age * .25) + ')';
       pixel.style.opacity = String((1 - age) * .85);
-      pixel.style.scale = String(1 - age * .6);
     });
     if (samples.length) frame = requestAnimationFrame(draw);
   }
@@ -69,11 +68,12 @@
       if (distance > 2) {
         if (Math.abs(dx) > 1) dog.classList.toggle('faces-left', dx < 0);
         dog.classList.add('is-walking');
-        const angle = Math.atan2(dy, dx) + Math.PI / 2;
-        const count = Math.min(12, Math.ceil(distance / 7));
+        const angle = Math.atan2(dy, dx);
+        const count = Math.min(pool.length, Math.ceil(distance / 4));
         for (let i = 1; i <= count; i++) {
           const t = i / count;
-          samples.push({x: last.x + dx * t + 14, y: last.y + dy * t + 20, time: now, angle});
+          const segmentStart = Math.max(last.time, now - 32);
+          samples.push({x: last.x + dx * t, y: last.y + dy * t, time: segmentStart + (now - segmentStart) * t, angle});
         }
         samples = samples.slice(-pool.length);
         if (!frame) frame = requestAnimationFrame(draw);
@@ -81,7 +81,7 @@
         stop = setTimeout(() => dog.classList.remove('is-walking'), 150);
       }
     }
-    last = {x, y};
+    if (!last || Math.hypot(x - last.x, y - last.y) > 2) last = {x, y, time: now};
   }
   function hide() {
     clearTimeout(stop); cancelAnimationFrame(frame); frame = 0;

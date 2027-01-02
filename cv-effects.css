@@ -31,3 +31,5 @@
 .cv-title-link{color:inherit;text-decoration:none}
 .cv-title-link span{display:inline-block;font-size:.75em;color:var(--accent,#e34522);transition:transform .25s}
 .cv-title-link:hover span,.cv-title-link:focus-visible span{transform:translate(2px,-2px)}
+
+.dog-trail{z-index:109}

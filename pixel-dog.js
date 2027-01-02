@@ -1,6 +1,6 @@
 (() => {
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   // Bee-costume poodle, drawn on a 32-pixel grid.
   const head = '<g class="dog-head">' +
@@ -38,7 +38,7 @@
   const arrow = document.createElement('div');
   arrow.className = 'pixel-pointer';
   arrow.setAttribute('aria-hidden', 'true');
-  arrow.innerHTML = '<svg viewBox="0 0 18 22" focusable="false"><path d="M1 1L2 17L6.5 13.2L10 20L13.5 18.2L10 11.2L16 10Z" stroke="#fff8e8" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  arrow.innerHTML = '<svg viewBox="0 0 12 12" focusable="false"><path d="M1 1L11 4L4 11Z" stroke="#fff8e8" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   document.body.append(arrow);
   const modalStack = [];
   function placeCursor() {
@@ -93,12 +93,13 @@
     const target = e.target instanceof Element ? e.target : null;
     arrow.classList.toggle('is-action', !!target?.closest('a,button,summary,[role="button"],input,select,textarea'));
     dog.classList.add('is-visible');
-    dog.style.transform = 'translate3d(' + (x + 2) + 'px,' + (y - 5) + 'px,0)';
+    dog.style.transform = 'translate3d(' + (x + 14) + 'px,' + (y + 10) + 'px,0)';
     if (last) {
       const dx = x - last.x, dy = y - last.y, distance = Math.hypot(dx, dy);
       if (distance > 2) {
         if (Math.abs(dx) > 1) dog.classList.toggle('faces-left', dx < 0);
-        dog.classList.add('is-walking');
+        if (!reducedMotion.matches) dog.classList.add('is-walking');
+        if (reducedMotion.matches) { last = {x, y, time: now}; return; }
         const angle = Math.atan2(dy, dx);
         const count = Math.min(pool.length, Math.ceil(distance / 4));
         for (let i = 1; i <= count; i++) {

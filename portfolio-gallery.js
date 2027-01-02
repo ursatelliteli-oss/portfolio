@@ -21,15 +21,6 @@
         color:palette[i % palette.length][0], ink:palette[i % palette.length][1]
       };
     });
-    // Keep small previews ready while preserving original covers for project details.
-    const thumbCache=new Map();
-    function warmThumb(item){
-      if(thumbCache.has(item.key))return;
-      const image=new Image();
-      image.decoding='async';
-      image.src=item.thumbnail;
-      thumbCache.set(item.key,image);
-    }
     function setThumb(image,item){
       image.decoding='async';
       image.addEventListener('error',()=>{image.src=item.originalImage;},{once:true});
@@ -207,9 +198,9 @@
       back.append(backLabel);flipper.append(front,back);scene.append(flipper);
       // Show the preview immediately, then upgrade both faces to the full cover.
       const fullCover=new Image();
-      fullCover.decoding='async';
+      fullCover.decoding='async';fullCover.fetchPriority='low';
       fullCover.onload=()=>{if(img.isConnected){img.src=fullCover.src;backImage.src=fullCover.src;}};
-      fullCover.src=item.originalImage;
+      if(item.key!=='planetary-diet')fullCover.src=item.originalImage;
       const info=document.createElement('div');info.className='postcard-info';
       const title=document.createElement('h2');title.id='postcard-title';title.textContent=item.title;
       const date=document.createElement('p');date.className='postcard-date';
@@ -493,7 +484,7 @@
         img.decoding='async';
         card.append(img);fan.append(card);
       });
-      function loadFan(){orderedItems(category).slice(0,3).forEach(warmThumb);fan.querySelectorAll('img[data-src]').forEach(img=>{img.src=img.dataset.src;delete img.dataset.src;});}
+      function loadFan(){fan.querySelectorAll('img[data-src]').forEach(img=>{img.src=img.dataset.src;delete img.dataset.src;});}
       button.replaceChildren(number,label);holder.append(fan);
       button.addEventListener('pointerenter',loadFan,{passive:true});
       button.addEventListener('focus',loadFan);

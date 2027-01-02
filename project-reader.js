@@ -1,6 +1,6 @@
 (() => {
   // Old shared links using ?project= now lead to the full project overview.
-  const pages = window.portfolioPageIndex || {};
+  const pages = {"timeclip":"timeclip-01.jpg","kidulting":"A0.jpg","planetary-diet":"B0.jpg","blue-algorithm":"C0.jpg","digital-hoarding":"D0.jpg","selfless-trace":"SETHS01.jpg","petloop":"petloop-01.png","eco-crowns":"eco-crowns-01.jpg","aegis-circle":"AEGIS.jpg","free-harness":"free-harness-detail.png","longchi-umbrella":"longchi-umbrella-detail.png","cerebotune-serenity":"cerebotune-serenity-detail.png","targeting-x-bionic":"xbionic-01.png"};
   const key = new URL(location.href).searchParams.get('project');
   if (key && pages[key] && !document.body.dataset.project) {
     location.replace(new URL(`projects/${key}.html`, document.currentScript.src).href);
@@ -19,7 +19,7 @@
     warmed.add(match[1]);
     const img = new Image();
     img.fetchPriority = 'low';
-    img.src = new URL(`assets/figma-projects/${encodeURIComponent(pages[match[1]].pages[0])}`, document.currentScript?.src || location.href).href;
+    img.src = new URL(`assets/figma-projects/${encodeURIComponent(pages[match[1]])}`, document.currentScript?.src || location.href).href;
   }
   document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') warm(e.target); }, {passive:true});
   document.addEventListener('focusin', e => warm(e.target));

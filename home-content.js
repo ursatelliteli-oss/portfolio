@@ -14,6 +14,10 @@
     if (!note) return;
     const image = card.querySelector('.project-image');
     const title = card.querySelector('h3');
+    const titleLink = document.createElement('a');
+    titleLink.href = href;
+    titleLink.textContent = title.textContent;
+    title.replaceChildren(titleLink);
     const cover = document.createElement('a');
     cover.className = 'case-cover';
     cover.href = href;

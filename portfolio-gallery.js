@@ -119,36 +119,24 @@
             ],{duration:340,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});
             motions.push(opening);
             const turns=[];
-            for(let i=0;i<6;i++){
+            for(let i=0;i<4;i++){
               const sheet=document.createElement('div');sheet.className='shelf-flip-sheet';
-              sheet.style.zIndex=String(6-i);
-              const inner=document.createElement('div');inner.className='shelf-sheet-inner';
-              const tip=document.createElement('div');tip.className='shelf-sheet-tip';
-              [inner,tip].forEach((part,j)=>{
-                const front=document.createElement('div');front.className='shelf-sheet-front';
-                const backPage=document.createElement('div');backPage.className='shelf-sheet-back';
-                if(j===0){
-                  const mark=document.createElement('span');mark.className='shelf-sheet-mark';
-                  mark.textContent=item.title;front.append(mark);
-                }else{
-                  const mark=document.createElement('span');mark.className='shelf-sheet-number';
-                  mark.textContent=String(i+1).padStart(2,'0');front.append(mark);
-                }
-                part.append(front,backPage);
-              });
-              sheet.append(inner,tip);pages.append(sheet);
+              sheet.style.zIndex=String(4-i);
+              const front=document.createElement('div');front.className='shelf-sheet-front';
+              const back=document.createElement('div');back.className='shelf-sheet-back';
+              if(i===0){
+                const mark=document.createElement('span');mark.className='shelf-sheet-mark';
+                mark.textContent=item.title;front.append(mark);
+              }
+              const number=document.createElement('span');number.className='shelf-sheet-number';
+              number.textContent=String(i+1).padStart(2,'0');front.append(number);
+              sheet.append(front,back);pages.append(sheet);
               const turn=sheet.animate([
                 {transform:'rotateY(0deg)'},
-                {transform:'rotateY(-92deg)',offset:.48},
+                {transform:'rotateY(-88deg)',offset:.5},
                 {transform:'rotateY(-179deg)'}
-              ],{duration:570,delay:220+i*145,easing:'cubic-bezier(.35,.05,.3,1)',fill:'both'});
-              const bend=tip.animate([
-                {transform:'rotateY(0deg)'},
-                {transform:'rotateY(-22deg)',offset:.45},
-                {transform:'rotateY(10deg)',offset:.78},
-                {transform:'rotateY(0deg)'}
-              ],{duration:570,delay:220+i*145,easing:'ease-in-out',fill:'both'});
-              motions.push(turn,bend);turns.push(turn,bend);
+              ],{duration:650,delay:180+i*165,easing:'cubic-bezier(.3,.05,.25,1)',fill:'both'});
+              motions.push(turn);turns.push(turn);
             }
             await Promise.all(turns.map(a=>a.finished));if(done||!dialog.open)return finish();
             book.style.visibility='';
@@ -424,8 +412,28 @@
     const filters=works.querySelector('.filters');filters.classList.add('folder-tabs');
     const results=document.createElement('div');results.className='folder-results';results.hidden=true;
     filters.after(results);
+    const previewLayer=document.createElement('div');
+    previewLayer.className='folder-preview-layer';previewLayer.setAttribute('aria-hidden','true');
+    filters.append(previewLayer);
+    let previewOwner=null;
+    function hidePreview(owner){
+      if(owner && previewOwner!==owner)return;
+      previewOwner=null;previewLayer.replaceChildren();
+    }
+    function showPreview(holder,fan){
+      if(listMode || holder.classList.contains('is-open'))return;
+      const root=filters.getBoundingClientRect(),box=holder.getBoundingClientRect();
+      previewOwner=holder;
+      Object.assign(fan.style,{
+        left:(box.left-root.left+box.width*.14)+'px',
+        bottom:(root.bottom-box.top-15)+'px',width:(box.width*.70)+'px'
+      });
+      fan.classList.remove('is-visible');previewLayer.replaceChildren(fan);
+      requestAnimationFrame(()=>{if(previewOwner===holder)fan.classList.add('is-visible');});
+    }
+    window.addEventListener('resize',()=>hidePreview(),{passive:true});
     const filterButtons=[...filters.querySelectorAll('.filter')];
-    let selected=null, preview=null, animations=[], listMode=false;
+    let selected=null, animations=[], listMode=false;
     function matches(item,category){
       return category==='all'||(category==='featured'?item.card.dataset.featured==='true':item.card.dataset.category.split(' ').includes(category));
     }
@@ -452,22 +460,28 @@
       label.dataset.en=labels[category][0];label.dataset.zh=labels[category][1];label.textContent=zh()?label.dataset.zh:label.dataset.en;
       const fan=document.createElement('span');fan.className='folder-fan';fan.setAttribute('aria-hidden','true');
       orderedItems(category).slice(0,3).forEach((item,j)=>{
+        const card=document.createElement('span');card.className='fan-postcard';
+        card.style.setProperty('--fan-i',j);
         const img=document.createElement('img');img.alt='';img.dataset.src=item.originalImage;
-        img.style.setProperty('--fan-i',j);fan.append(img);
+        const title=document.createElement('span');title.textContent=item.title;
+        card.append(img,title);fan.append(card);
       });
       function loadFan(){fan.querySelectorAll('img[data-src]').forEach(img=>{img.src=img.dataset.src;delete img.dataset.src;});}
       button.replaceChildren(number,label);holder.append(fan);
       button.addEventListener('pointerenter',loadFan,{passive:true});
       button.addEventListener('focus',loadFan);
+      // Hover only exposes postcards inside the folder. Clicking opens the results.
       holder.addEventListener('pointerenter',e=>{
-        if(e.pointerType!=='mouse'||listMode||selected!==null)return;
-        preview=category;loadFan();showResults(category);
+        if(e.pointerType!=='mouse')return;
+        loadFan();showPreview(holder,fan);
+      },{passive:true});
+      holder.addEventListener('pointerleave',()=>hidePreview(holder));
+      button.addEventListener('focus',()=>{
+        if(button.matches(':focus-visible')){loadFan();showPreview(holder,fan);}
       });
-      holder.addEventListener('pointerleave',()=>{
-        if(preview!==category)return;
-        preview=null;animations.forEach(a=>a.cancel());animations=[];results.hidden=true;
-      });
+      button.addEventListener('blur',()=>hidePreview(holder));
       button.addEventListener('click',()=>{
+        hidePreview();
         if(!listMode&&selected===category){
           selected=null;
           animations.forEach(a=>a.cancel());animations=[];
@@ -491,7 +505,7 @@
           });
           return;
         }
-        preview=null;selected=category;
+        selected=category;
         syncListCategories(category);
         filterButtons.forEach(b=>{b.setAttribute('aria-expanded',String(b===button));b.closest('.folder-holder').classList.toggle('is-open',b===button);});
         if(!listMode)showResults(category);
@@ -527,7 +541,7 @@
       });
       if(motion.matches)return;
       requestAnimationFrame(()=>{
-        if((selected!==category&&preview!==category) || listMode || results.hidden)return;
+        if(selected!==category || listMode || results.hidden)return;
         const origin=filterButtons.find(b=>b.dataset.filter===category).getBoundingClientRect();
         const boxes=cards.map(card=>card.getBoundingClientRect());
         cards.forEach((card,i)=>{
@@ -572,7 +586,7 @@
     const buttons=[['folders','Folders','文件夹'],['list','List','列表']].map(([mode,en,cn])=>{
       const button=bi('button','work-view-button',en,cn);button.type='button';button.setAttribute('aria-pressed',String(mode==='folders'));
       button.addEventListener('click',()=>{
-        preview=null;animations.forEach(a=>a.cancel());animations=[];selected=null;
+        hidePreview();animations.forEach(a=>a.cancel());animations=[];selected=null;
         filterButtons.forEach(b=>{b.setAttribute('aria-expanded','false');b.closest('.folder-holder').classList.remove('is-open');});
         listMode=mode==='list';works.classList.toggle('list-mode',listMode);
         buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));

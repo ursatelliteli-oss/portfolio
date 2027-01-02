@@ -32,22 +32,10 @@
     card.replaceChildren(cover, body);
   });
 
-  const nav = document.createElement('nav');
-  nav.className = 'section-directory';
-  nav.setAttribute('aria-label','Page sections');
   const sections = [['about','CV','简历'], ['works','Work','作品'], ['contact','Contact','联系']];
-  sections.forEach(([id,en,zh],i) => {
-    const a = document.createElement('a');
-    a.href = '#' + id;
-    a.setAttribute('aria-label', String(i+1).padStart(2,'0') + ' · ' + en + ' / ' + zh);
-    const number = document.createElement('span');
-    number.className = 'directory-number';
-    number.textContent = String(i+1).padStart(2,'0');
-    a.append(number, bi('span','directory-label',en,zh));
-    nav.append(a);
-  });
-  document.body.append(nav);
-  const links = [...nav.querySelectorAll('a')];
+  const nav = document.querySelector('.site-header-actions');
+  if (!nav) return;
+  const links = [...nav.querySelectorAll('[data-section]')];
   function updateDirectory() {
     const marker = window.innerHeight * .38;
     let active = -1;

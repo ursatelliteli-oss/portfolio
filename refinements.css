@@ -1,0 +1,36 @@
+.section-directory{
+ flex-direction:row!important;right:var(--page-gutter,3vw)!important;
+ gap:4px!important;padding:4px!important;background:var(--paper,#f5f3ee)!important
+}
+.section-directory a{min-height:36px!important;padding:0 12px!important;gap:7px!important}
+.section-directory .directory-label{display:inline!important}
+.to-top{
+ right:var(--page-gutter,3vw)!important;bottom:24px!important;
+ width:54px!important;height:54px!important;border:0!important;border-radius:0!important;
+ background:var(--accent,#e34522)!important;color:white!important;
+ font-size:24px!important;backdrop-filter:none!important
+}
+.work-view-switch{
+ width:220px;height:45px;padding:0!important;gap:0!important;border:0!important;
+ background:url("assets/view-1.svg") center/100% 100% no-repeat
+}
+.work-view-switch:has(.work-view-button:last-child[aria-pressed="true"]){
+ background-image:url("assets/view-2.svg")
+}
+.work-view-switch .work-view-button{
+ flex:1;height:100%;padding:0!important;border:0!important;background:transparent!important;
+ color:transparent!important;cursor:pointer
+}
+.work-view-switch .work-view-button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.folder-tabs .folder-holder[data-category="interaction"] .folder-number{
+ top:27px;left:calc(var(--folder-overlap,48px) + 20px);right:auto;bottom:auto
+}
+.cv-project-link{
+ display:inline-flex;margin-top:12px;color:var(--accent,#e34522);
+ font:600 14px/1.4 Arial,"Microsoft YaHei",sans-serif;text-decoration:underline;text-underline-offset:4px
+}
+@media(max-width:760px){
+ .section-directory a{min-height:30px!important;padding:0 7px!important;gap:4px!important}
+ .to-top{width:46px!important;height:46px!important;bottom:16px!important}
+ .folder-tabs .folder-holder[data-category="interaction"] .folder-number{top:20px;left:calc(var(--folder-overlap,12px) + 8px)}
+}

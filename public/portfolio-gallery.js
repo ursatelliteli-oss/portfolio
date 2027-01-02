@@ -425,7 +425,7 @@
     const results=document.createElement('div');results.className='folder-results';results.hidden=true;
     filters.after(results);
     const filterButtons=[...filters.querySelectorAll('.filter')];
-    let selected=null, animations=[], listMode=false;
+    let selected=null, preview=null, animations=[], listMode=false;
     function matches(item,category){
       return category==='all'||(category==='featured'?item.card.dataset.featured==='true':item.card.dataset.category.split(' ').includes(category));
     }
@@ -459,6 +459,14 @@
       button.replaceChildren(number,label);holder.append(fan);
       button.addEventListener('pointerenter',loadFan,{passive:true});
       button.addEventListener('focus',loadFan);
+      holder.addEventListener('pointerenter',e=>{
+        if(e.pointerType!=='mouse'||listMode||selected!==null)return;
+        preview=category;loadFan();showResults(category);
+      });
+      holder.addEventListener('pointerleave',()=>{
+        if(preview!==category)return;
+        preview=null;animations.forEach(a=>a.cancel());animations=[];results.hidden=true;
+      });
       button.addEventListener('click',()=>{
         if(!listMode&&selected===category){
           selected=null;
@@ -483,7 +491,7 @@
           });
           return;
         }
-        selected=category;
+        preview=null;selected=category;
         syncListCategories(category);
         filterButtons.forEach(b=>{b.setAttribute('aria-expanded',String(b===button));b.closest('.folder-holder').classList.toggle('is-open',b===button);});
         if(!listMode)showResults(category);
@@ -519,7 +527,7 @@
       });
       if(motion.matches)return;
       requestAnimationFrame(()=>{
-        if(selected!==category || listMode || results.hidden)return;
+        if((selected!==category&&preview!==category) || listMode || results.hidden)return;
         const origin=filterButtons.find(b=>b.dataset.filter===category).getBoundingClientRect();
         const boxes=cards.map(card=>card.getBoundingClientRect());
         cards.forEach((card,i)=>{
@@ -564,6 +572,8 @@
     const buttons=[['folders','Folders','文件夹'],['list','List','列表']].map(([mode,en,cn])=>{
       const button=bi('button','work-view-button',en,cn);button.type='button';button.setAttribute('aria-pressed',String(mode==='folders'));
       button.addEventListener('click',()=>{
+        preview=null;animations.forEach(a=>a.cancel());animations=[];selected=null;
+        filterButtons.forEach(b=>{b.setAttribute('aria-expanded','false');b.closest('.folder-holder').classList.remove('is-open');});
         listMode=mode==='list';works.classList.toggle('list-mode',listMode);
         buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
         results.hidden=listMode||!selected;
@@ -572,7 +582,6 @@
           filterButtons.find(b=>b.dataset.filter===category)?.click();
           syncListCategories(category);
         }
-        if(!listMode&&selected)showResults(selected);
       });views.append(button);return button;
     });
     works.querySelector('.works-head-tools').prepend(views);

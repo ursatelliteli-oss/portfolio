@@ -44,8 +44,9 @@
   <link rel="stylesheet" href="site-language.css?v=26">
   <link rel="stylesheet" href="case-layout.css?v=26">
   <link rel="stylesheet" href="books.css?v=26">
-  <link rel="stylesheet" href="collection.css?v=31">
+  <link rel="stylesheet" href="collection.css?v=32">
   <link rel="stylesheet" href="cv-effects.css?v=29">
+  <link rel="stylesheet" href="refinements.css?v=32">
 </head>
 <body>
 
@@ -82,7 +83,7 @@
     </div></section>
     <section class="works" id="works"><div class="wrap">
       <div class="section-kicker reveal">02 — Projects from my practice</div>
-      <div class="works-head reveal"><div><h2 aria-live="polite">Selected <em>work.</em></h2><p class="section-description" data-en="Choose a category to explore its projects." data-zh="点击分类，探索相应项目。">Choose a category to explore its projects.</p></div><div class="works-head-tools"><button class="micro-button works-all" type="button"><span class="all-label">View all</span><span class="arrow">↓</span></button></div></div>
+      <div class="works-head reveal"><div><h2 aria-live="polite">Selected <em>work.</em></h2><p class="section-description" data-en="Choose a category to explore its projects." data-zh="点击分类，探索相应项目。">Choose a category to explore its projects.</p></div><div class="works-head-tools"></div></div>
       <div class="filters reveal" role="group" aria-label="Filter projects"><button class="filter active" data-filter="featured">Selected</button><button class="filter" data-filter="all">All</button><button class="filter" data-filter="interaction">Interaction</button><button class="filter" data-filter="product">Product</button><button class="filter" data-filter="research">Research</button></div>
       <div class="masonry">
         <article class="project reveal" data-href="projects/kidulting.html" data-category="interaction research" data-featured="true"><div class="project-image"><img src="assets/work-covers/kidulting.jpg" alt="Kidulting project cover" loading="lazy"></div><div class="project-info"><div><h3 class="priority-title">Kidulting</h3><p>Interactive narrative · Game experience</p></div></div></article>
@@ -116,7 +117,7 @@
       card.querySelector('.project-image').append(arrow);
     });
     const allButton=document.querySelector('.works-all');
-    allButton.addEventListener('click',()=>document.querySelector('.filter[data-filter="all"]').click());
+    allButton?.addEventListener('click',()=>document.querySelector('.filter[data-filter="all"]').click());
     const topButton=document.querySelector('.to-top');
     window.addEventListener('scroll',()=>topButton.classList.toggle('visible',window.scrollY>520),{passive:true});
     const filters = document.querySelectorAll('.filter');
@@ -132,7 +133,7 @@
     document.documentElement.lang='en';
 
   </script>
-  <script src="portfolio-gallery.js?v=31" defer></script>
+  <script src="portfolio-gallery.js?v=32" defer></script>
   <script src="case-notes.js?v=3" defer></script>
   <script src="home-content.js?v=6" defer></script>
   <script src="site-language.js?v=26" defer></script>

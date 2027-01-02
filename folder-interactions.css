@@ -326,3 +326,32 @@ html[lang] .works .work-view-switch .work-view-button[aria-pressed]{
 @media(prefers-reduced-motion:reduce){.works .work-view-switch .work-view-button[aria-pressed]{transition:none}}
 
 .works .work-view-switch.is-dragging:before,.works .work-view-switch.is-dragging:after{transition:none!important}
+
+
+/* Uniform, compact postcards, independent of folder width. */
+.works .folder-tabs .folder-holder .folder-fan{
+ width:min(84%,clamp(220px,25vw,320px));height:clamp(65px,7.5vw,100px);
+}
+.works .folder-tabs .folder-holder .folder-fan .fan-postcard{
+ width:46%;box-sizing:border-box;
+}
+/* The active mode grows as the thumb travels along the rail. */
+.works .work-view-switch .work-view-button[aria-pressed],
+html[lang] .works .work-view-switch .work-view-button[aria-pressed]{
+ font-size:clamp(12px,calc(13px + var(--label-weight) * 5px),18px)!important;
+ transition:color .5s ease,font-size .5s cubic-bezier(.22,.7,.2,1);
+ white-space:nowrap;
+}
+.works .work-view-switch .work-view-button:first-child{--label-weight:calc(1 - var(--rail-position))}
+.works .work-view-switch .work-view-button:last-child{--label-weight:var(--rail-position)}
+.works .work-view-switch.is-dragging .work-view-button[aria-pressed]{transition:none!important}
+@media(max-width:640px){
+ .works .folder-tabs .folder-holder .folder-fan{width:min(84%,220px);height:65px}
+ .works .work-view-switch .work-view-button[aria-pressed],
+ html[lang] .works .work-view-switch .work-view-button[aria-pressed]{
+  font-size:calc(11px + var(--label-weight) * 4px)!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .works .work-view-switch .work-view-button[aria-pressed]{transition:none!important}
+}

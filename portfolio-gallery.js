@@ -16,10 +16,39 @@
       return {
         card, key, href, title:card.querySelector('h3').textContent,
         originalImage:'assets/work-covers/' + key + (key==='timeclip'?'.png':'.jpg'),
+        thumbnail:'assets/work-covers/thumbs/' + key + '.webp',
         tags:note.meta || '', tagsZh:note.metaZh || '',
         color:palette[i % palette.length][0], ink:palette[i % palette.length][1]
       };
     });
+    // Keep small previews ready while preserving original covers for project details.
+    const thumbCache=new Map();
+    function warmThumb(item){
+      if(thumbCache.has(item.key))return;
+      const image=new Image();
+      image.decoding='async';
+      image.src=item.thumbnail;
+      thumbCache.set(item.key,image);
+    }
+    function setThumb(image,item){
+      image.decoding='async';
+      image.addEventListener('error',()=>{image.src=item.originalImage;},{once:true});
+      image.src=item.thumbnail;
+    }
+    function warmPreviews(){
+      if(navigator.connection?.saveData)return;
+      let index=0;
+      const idle=window.requestIdleCallback
+        ? fn=>window.requestIdleCallback(fn,{timeout:2500})
+        : fn=>setTimeout(fn,500);
+      function batch(){
+        for(let n=0;n<2&&index<sources.length;n++)warmThumb(sources[index++]);
+        if(index<sources.length)idle(batch);
+      }
+      idle(batch);
+    }
+    if(document.readyState==='complete')warmPreviews();
+    else window.addEventListener('load',warmPreviews,{once:true});
     const zh = () => document.documentElement.lang.startsWith('zh');
     function bi(tag, cls, en, cn) {
       const el = document.createElement(tag);
@@ -188,6 +217,11 @@
       back.append(backImage);
       const backLabel=document.createElement('span');backLabel.className='postcard-back-label';backLabel.textContent=item.title;
       back.append(backLabel);flipper.append(front,back);scene.append(flipper);
+      // Show the preview immediately, then upgrade both faces to the full cover.
+      const fullCover=new Image();
+      fullCover.decoding='async';
+      fullCover.onload=()=>{if(img.isConnected){img.src=fullCover.src;backImage.src=fullCover.src;}};
+      fullCover.src=item.originalImage;
       const info=document.createElement('div');info.className='postcard-info';
       const title=document.createElement('h2');title.id='postcard-title';title.textContent=item.title;
       const date=document.createElement('p');date.className='postcard-date';
@@ -466,10 +500,12 @@
       orderedItems(category).slice(0,3).forEach((item,j)=>{
         const card=document.createElement('span');card.className='fan-postcard';
         card.style.setProperty('--fan-i',j);
-        const img=document.createElement('img');img.alt='';img.dataset.src=item.originalImage;
+        const img=document.createElement('img');img.alt='';img.dataset.src=item.thumbnail;
+        img.addEventListener('error',()=>{img.src=item.originalImage;},{once:true});
+        img.decoding='async';
         card.append(img);fan.append(card);
       });
-      function loadFan(){fan.querySelectorAll('img[data-src]').forEach(img=>{img.src=img.dataset.src;delete img.dataset.src;});}
+      function loadFan(){orderedItems(category).slice(0,3).forEach(warmThumb);fan.querySelectorAll('img[data-src]').forEach(img=>{img.src=img.dataset.src;delete img.dataset.src;});}
       button.replaceChildren(number,label);holder.append(fan);
       button.addEventListener('pointerenter',loadFan,{passive:true});
       button.addEventListener('focus',loadFan);
@@ -534,7 +570,7 @@
       orderedItems(category).forEach((item,i)=>{
         const card=document.createElement('button');card.type='button';card.className='polaroid';
         card.style.setProperty('--tilt',[-3,2,-1,3,0,-2][i%6]+'deg');
-        const image=document.createElement('img');image.src=item.originalImage;image.alt='';image.loading='lazy';image.decoding='async';
+        const image=document.createElement('img');image.alt='';image.loading=i<4?'eager':'lazy';setThumb(image,item);
         const caption=document.createElement('div');caption.className='polaroid-caption';
         const title=document.createElement('strong');title.textContent=item.title;
         const note=window.caseNotes[item.key]||{};

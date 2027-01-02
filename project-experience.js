@@ -201,13 +201,21 @@
     updateZoom();
   }
   function displayImage(index) {
-    activeIndex = (index + images.length) % images.length;
+    if(index<0 || index>=images.length)return;
+    activeIndex=index;
+    const prev=lightbox.querySelector('.zoom-prev');
+    const nextButton=lightbox.querySelector('.zoom-next');
+    prev.disabled=activeIndex===0;
+    nextButton.disabled=activeIndex===images.length-1;
     const source = images[activeIndex];
     const requested = ++imageRequest;
     pageCount.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(images.length).padStart(2, '0')}`;
-    zoomImage.classList.add('is-changing');
-    loading.textContent = 'Loading high resolution image…';
-    loading.classList.add('is-visible');
+    // Paint the already available page immediately while the full image loads.
+    zoomImage.src=source.currentSrc || source.src;
+    zoomImage.alt=source.alt;
+    zoomImage.classList.remove('is-changing');
+    loading.classList.remove('is-visible');
+    changeScale(1);
     const next = new Image();
     let finished = false;
     let retried = false;
@@ -225,7 +233,7 @@
     next.onload = () => show(next.src);
     next.onerror = () => {
       if (!retried) { retried = true; next.src = source.dataset.fallback; }
-      else loading.textContent = 'Image unavailable';
+      else loading.classList.remove('is-visible');
     };
     next.src = source.dataset.fullSrc || source.src;
     if (next.complete && next.naturalWidth) show(next.src);

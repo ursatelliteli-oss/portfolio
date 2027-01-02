@@ -16,7 +16,8 @@ const portfolioProjects={
 const projectKey=document.body.dataset.project;const project=portfolioProjects[projectKey];
 function renderProject(){
   document.documentElement.lang='en';
-  document.querySelector('.back-link').textContent='← All works';
+  const backLink=document.querySelector('.back-link');
+  if(backLink)backLink.textContent='← All works';
   for(const key of ['name','line','meta','intro','context','role','outcome'])document.querySelector(`[data-${key}]`).textContent=project[key];
   document.querySelectorAll('.fact b')[0].textContent='Project';
   document.querySelectorAll('.fact b')[1].textContent='Portfolio';
@@ -41,8 +42,16 @@ if(project){
   project.pages.forEach((page,index)=>{const fig=document.createElement('figure');fig.className='spread';const button=document.createElement('button');button.className='spread-button';button.type='button';button.dataset.openLabel='OPEN SPREAD ↗';button.setAttribute('aria-label',`View ${project.name} page ${index+1}`);const img=document.createElement('img');img.src=`../assets/figma-projects/${page}`;img.alt=`${project.name} · ${page}`;img.loading=index===0?'eager':'lazy';img.decoding='async';button.append(img);button.addEventListener('click',()=>openSpread(img));const cap=document.createElement('figcaption');cap.innerHTML=`<span class="spread-caption">Original project page ${String(index+1).padStart(2,'0')}</span><span>${String(index+1).padStart(2,'0')}</span>`;fig.append(button,cap);list.append(fig);});
   const all=Object.keys(portfolioProjects),at=all.indexOf(projectKey),prev=all[(at-1+all.length)%all.length],next=all[(at+1)%all.length];
   document.querySelector('[data-prev]').href=`${prev}.html`;document.querySelector('[data-next]').href=`${next}.html`;
+  const exit=document.createElement('a');
+  exit.className='project-exit';exit.href='../home.html#works';
+  exit.setAttribute('aria-label','Back to works / 返回作品');
+  exit.innerHTML='<span aria-hidden="true">×</span>';
+  document.querySelector('main').prepend(exit);
   renderProject();
+  // Content stays visible even if scroll observation is unavailable.
+  if('IntersectionObserver' in window){
   const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.06});document.querySelectorAll('.spread').forEach(el=>observer.observe(el));
+  }else document.querySelectorAll('.spread').forEach(el=>el.classList.add('visible'));
 }else{document.querySelector('main').innerHTML='<div class="wrap"><h1>Project not found.</h1><a href="../index.html#works">Back to works</a></div>';}
 function openSpread(source){if(window.projectExperience){window.projectExperience.openSpread(source)}else{window.open(source.src,'_blank','noopener')}}
 // Load the shared language control after the project has rendered.

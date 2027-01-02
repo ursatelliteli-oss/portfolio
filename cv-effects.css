@@ -1,18 +1,3 @@
-.pixel-chick{
- position:fixed;left:0;top:0;width:34px;height:34px;z-index:110;
- pointer-events:none;visibility:hidden;contain:layout style;will-change:transform;
-}
-.pixel-chick.is-visible{visibility:visible}
-.pixel-chick svg{display:block;width:100%;height:100%;overflow:visible;image-rendering:pixelated}
-.pixel-chick.faces-left svg{transform:scaleX(-1)}
-.pixel-chick .chick-body,.pixel-chick .chick-leg{transform-box:fill-box;transform-origin:center bottom}
-.pixel-chick.is-running .chick-body{animation:chick-bob .22s steps(2,end) infinite}
-.pixel-chick.is-running .chick-leg-a{animation:chick-step-a .22s steps(2,end) infinite}
-.pixel-chick.is-running .chick-leg-b{animation:chick-step-b .22s steps(2,end) infinite}
-@keyframes chick-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-@keyframes chick-step-a{0%,100%{transform:translateX(-2px)}50%{transform:translateX(2px)}}
-@keyframes chick-step-b{0%,100%{transform:translateX(2px)}50%{transform:translateX(-2px)}}
-@media(prefers-reduced-motion:reduce),(pointer:coarse){.pixel-chick{display:none}}
 @media(min-width:901px){
  .cv-page .cv-section>div:first-child{position:sticky;top:24px;align-self:start}
  .cv-current-section{
@@ -25,3 +10,24 @@
 }
 @media(max-width:900px){.cv-current-section{display:none}}
 @media(prefers-reduced-motion:reduce){.cv-current-section{transition:none}}
+
+.pixel-dog,.dog-trail{position:fixed;left:0;top:0;pointer-events:none;z-index:110}
+.pixel-dog{width:48px;height:48px;visibility:hidden;contain:layout style;will-change:transform}
+.pixel-dog.is-visible{visibility:visible}
+.pixel-dog svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.pixel-dog.faces-left svg{transform:scaleX(-1)}
+.pixel-dog .dog-walk{display:none}
+.pixel-dog.is-walking .dog-sit{display:none}
+.pixel-dog.is-walking .dog-walk{display:block;animation:dog-bob .28s steps(2,end) infinite}
+.pixel-dog .dog-leg{transform-box:fill-box;transform-origin:center top}
+.pixel-dog.is-walking .dog-leg-front{animation:dog-step .28s steps(2,end) infinite}
+.pixel-dog.is-walking .dog-leg-back{animation:dog-step .28s steps(2,end) infinite reverse}
+@keyframes dog-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes dog-step{0%,100%{transform:translateX(-2px)}50%{transform:translateX(2px)}}
+.dog-trail i{position:fixed;left:0;top:0;width:5px;height:18px;opacity:0;pointer-events:none;transform-origin:center;will-change:transform,opacity;
+ background:linear-gradient(to bottom,#f36b55 0 16.66%,#ffad43 16.66% 33.33%,#f7d34b 33.33% 50%,#67c989 50% 66.66%,#58a7e6 66.66% 83.33%,#a879d8 83.33% 100%)}
+@media(prefers-reduced-motion:reduce),(pointer:coarse){.pixel-dog,.dog-trail{display:none}}
+
+.cv-title-link{color:inherit;text-decoration:none}
+.cv-title-link span{display:inline-block;font-size:.75em;color:var(--accent,#e34522);transition:transform .25s}
+.cv-title-link:hover span,.cv-title-link:focus-visible span{transform:translate(2px,-2px)}

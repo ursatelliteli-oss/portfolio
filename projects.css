@@ -35,3 +35,17 @@ body.zoom-open{overflow:hidden}.zoom{display:flex;visibility:hidden;opacity:0;po
 @media(max-width:1180px){.project-hero{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:70px}.project-hero .intro{max-width:850px}.project-hero .facts{max-width:850px}}
 @media(max-width:760px){.wrap{width:calc(100vw - 38px);max-width:calc(100vw - 38px)}}
 
+
+
+/* Project pages remain readable if a reveal animation fails. */
+.spread{opacity:1;transform:none}
+.spread img{opacity:1;clip-path:none}
+.project-exit{position:absolute;right:0;top:18px;display:grid;place-items:center;
+ width:42px;height:42px;border:1px solid var(--line);border-radius:50%;font:400 24px/1 Arial,sans-serif;
+ color:var(--ink);transition:background .25s,color .25s,border-color .25s}
+.project-exit:hover,.project-exit:focus-visible{background:var(--accent);border-color:var(--accent);color:white}
+.zoom-nav:disabled,.zoom-nav:disabled:hover{opacity:.28;cursor:default;transform:none;pointer-events:none}
+.zoom .zoom-close{position:absolute;top:20px;right:29px;width:42px;height:42px;border-radius:50%;z-index:5}
+@media(max-width:760px){.zoom .zoom-close{top:12px;right:15px}.project-exit{top:12px}}
+
+body[data-project] main{position:relative}

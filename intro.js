@@ -1,20 +1,17 @@
 (() => {
   const opening = document.querySelector('.opening');
-  const replay = new URLSearchParams(location.search).has('replay');
-  let seen = false, leaving = false;
-  try { seen = sessionStorage.getItem('li-intro-seen') === '1'; } catch (_) {}
+  let leaving = false;
   function enter() {
     if (leaving) return;
     leaving = true;
-    try { sessionStorage.setItem('li-intro-seen', '1'); } catch (_) {}
     document.body.classList.add('leaving');
-    setTimeout(() => location.replace('home.html?v=28' + location.hash), 460);
+    setTimeout(() => location.replace('home.html?intro=done' + location.hash), 460);
   }
   document.querySelector('.opening-enter').addEventListener('click', e => {
     e.preventDefault();
     enter();
   });
-  if (location.hash || (seen && !replay) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     enter();
     return;
   }
@@ -66,7 +63,7 @@
       frames[frames.length-1]={offset:1,transform:'translate3d(0,0,0) rotate(0deg)',filter:'none'};
       return letter.animate(frames,{duration:duration*1000,delay:80+order*125,easing:'linear',fill:'both'});
     });
-    Promise.all(animations.map(a=>a.finished)).then(()=>setTimeout(enter,850)).catch(()=>{});
+    Promise.all(animations.map(a=>a.finished)).then(()=>setTimeout(enter,850)).catch(()=>setTimeout(enter,1000));
   }
   if(!Element.prototype.animate){setTimeout(enter,3500);return;}
   requestAnimationFrame(dropLetters);

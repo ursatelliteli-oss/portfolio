@@ -415,3 +415,11 @@ html[lang] .works .work-view-switch .work-view-button[aria-pressed="true"]{
 html[lang] .works .work-view-switch:has(.work-view-button:last-child[aria-pressed="true"]) .work-view-button:last-child{
  color:white!important;
 }
+
+/* Keep the thumb within the capsule at both endpoints. */
+.works .work-view-switch:after,
+.works .work-view-switch:has(.work-view-button:last-child[aria-pressed="true"]):after{
+ left:calc(var(--rail-inset) + var(--rail-position) * (100% - 2 * var(--rail-inset)) / 2);
+ width:calc((100% - 2 * var(--rail-inset)) / 2);
+ transform:scaleX(var(--rail-stretch));
+}

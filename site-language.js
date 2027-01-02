@@ -3,7 +3,7 @@
   if (!document.querySelector('link[href*="site-language.css"]') && scriptUrl) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = new URL('site-language.css?v=13', scriptUrl).href;
+    css.href = new URL('site-language.css?v=34', scriptUrl).href;
     document.head.append(css);
   }
   const pairs = {
@@ -41,7 +41,7 @@
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'language-switch';
-  document.body.append(button);
+  (document.querySelector('.site-header-actions') || document.body).append(button);
   const originals = new WeakMap();
   const reverse = Object.fromEntries(Object.entries(pairs).map(([a,b]) => [b,a]));
   const headings = {

@@ -1,0 +1,18 @@
+/* Shared navigation for the portfolio, project pages and CV. */
+:root{--site-header-height:72px;--site-header-gutter:clamp(19px,3.4vw,48px)}
+body.has-site-header{padding-top:var(--site-header-height)}
+html{scroll-padding-top:calc(var(--site-header-height) + 12px)}
+.site-header{position:fixed;inset:0 0 auto;z-index:60;height:var(--site-header-height);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 var(--site-header-gutter);background:#f5f3ee;border-bottom:1px solid rgba(25,26,24,.16);box-sizing:border-box;color:#191a18;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif}
+.site-header .site-brand{display:inline-flex;align-items:center;gap:10px;flex:none;text-decoration:none;color:inherit;font-size:13px;font-weight:700;white-space:nowrap}
+.site-brand .mark{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e34522;color:#fff;font-size:12px}
+.site-header .site-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:clamp(13px,2.1vw,32px);min-width:0}
+.site-header .site-header-actions>a{font-size:13px;font-weight:500;white-space:nowrap;color:#555650;text-decoration:none;transition:color .2s}
+.site-header .site-header-actions>a:hover,.site-header .site-header-actions>a[aria-current]{color:#e34522}
+.site-header .language-switch{position:static;inset:auto;z-index:auto;display:inline-flex;flex:none;align-items:center;justify-content:center;gap:6px;min-width:76px;min-height:36px;padding:0 10px;border:1px solid #bcbab2;border-radius:0;background:transparent;color:#191a18;box-shadow:none;backdrop-filter:none;font-size:13px;line-height:1;cursor:pointer}
+.site-header .language-switch:hover{border-color:#e34522;color:#e34522}
+.site-header .language-switch svg{width:16px;height:16px}
+.site-header a:focus-visible,.site-header button:focus-visible{outline:2px solid #e34522;outline-offset:3px}
+body.intro-page .opening{height:calc(100svh - var(--site-header-height))}
+@media(min-width:901px){.cv-page .cv-section>div:first-child{top:calc(var(--site-header-height) + 20px)}.cv-current-section{top:calc(var(--site-header-height) + 12px);right:var(--site-header-gutter)}}
+@media(max-width:600px){:root{--site-header-height:60px}.site-header{gap:8px}.site-header .site-brand span:not(.mark){display:none}.site-header .site-header-actions{gap:clamp(8px,2.5vw,15px)}.site-header .site-header-actions>a{font-size:11px}.site-header .language-switch{min-width:48px;min-height:31px;padding:0 6px;gap:4px;font-size:11px}.site-header .language-switch svg{width:13px;height:13px}}
+@media print{.site-header{display:none!important}body.has-site-header{padding-top:0}}

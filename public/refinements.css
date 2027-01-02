@@ -22,6 +22,21 @@
  color:transparent!important;cursor:pointer
 }
 .work-view-switch .work-view-button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* Each supplied frame contains one label. Use it on its own button. */
+.work-view-switch,.work-view-switch:has(.work-view-button:last-child[aria-pressed="true"]){
+ width:240px;height:48px;background:none;gap:4px!important
+}
+.work-view-switch .work-view-button{
+ color:var(--ink,#191a18)!important;border:1px solid var(--line,#bbb)!important
+}
+.work-view-switch .work-view-button[aria-pressed="true"]{
+ color:transparent!important;border:0!important;background:center/100% 100% no-repeat!important
+}
+.work-view-switch .work-view-button:first-child[aria-pressed="true"]{background-image:url("assets/view-2.svg")!important}
+.work-view-switch .work-view-button:last-child[aria-pressed="true"]{background-image:url("assets/view-1.svg")!important}
+html[lang^="zh"] .work-view-switch .work-view-button[aria-pressed="true"]{
+ color:white!important;background:var(--accent,#e34522)!important
+}
 .folder-tabs .folder-holder[data-category="interaction"] .folder-number{
  top:27px;left:calc(var(--folder-overlap,48px) + 20px);right:auto;bottom:auto
 }

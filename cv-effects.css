@@ -1,0 +1,14 @@
+.pointer-noise{position:fixed;inset:0;z-index:100;pointer-events:none}
+@media(prefers-reduced-motion:reduce),(pointer:coarse){.pointer-noise{display:none}}
+@media(min-width:901px){
+ .cv-page .cv-section>div:first-child{position:sticky;top:24px;align-self:start}
+ .cv-current-section{
+  position:fixed;right:clamp(20px,3vw,48px);top:16px;z-index:40;
+  padding:7px 11px;background:var(--paper,#f5f3ee);border-top:2px solid var(--accent,#e34522);
+  color:var(--ink,#191a18);font:600 13px/1.2 Arial,"Microsoft YaHei",sans-serif;
+  opacity:0;pointer-events:none;transition:opacity .25s
+ }
+ .cv-current-section.is-visible{opacity:1}
+}
+@media(max-width:900px){.cv-current-section{display:none}}
+@media(prefers-reduced-motion:reduce){.cv-current-section{transition:none}}

@@ -49,3 +49,13 @@ body.zoom-open{overflow:hidden}.zoom{display:flex;visibility:hidden;opacity:0;po
 @media(max-width:760px){.zoom .zoom-close{top:12px;right:15px}.project-exit{top:12px}}
 
 body[data-project] main{position:relative}
+
+.zoom-stage{width:min(1100px,90vw);height:76dvh;margin:auto}
+.zoom-stage img{max-width:100%;max-height:100%}
+.zoom .zoom-close{top:max(14px,calc(12dvh - 42px));right:max(24px,calc((100vw - min(1100px,90vw)) / 2))}
+.zoom-heading{top:max(20px,calc(12dvh - 35px));left:max(24px,calc((100vw - min(1100px,90vw)) / 2))}
+@media(max-width:760px){
+ .zoom-stage{width:calc(100vw - 28px);height:72dvh}
+ .zoom .zoom-close{right:14px;top:12px}
+ .zoom-heading{left:14px;top:20px}
+}

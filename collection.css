@@ -724,3 +724,51 @@ body:has(.postcard-dialog[open]){overflow:hidden}
 .shelf-sheet-mark{left:12%;top:12%}
 .shelf-sheet-number{right:10%;bottom:8%}
 @media(prefers-reduced-motion:reduce){.shelf-flip-scene,.shelf-flight{display:none}}
+
+
+/* Keep project previews centered with breathing room below the navigation. */
+.shelf-dialog[open]{display:grid;place-items:center}
+.shelf-dialog-panel{
+ width:min(1040px,calc(100vw - 64px));max-height:78dvh;overflow:auto;
+ padding:56px clamp(20px,3vw,40px) clamp(20px,3vw,40px);
+}
+.shelf-book-scene{
+ width:min(100%,calc(54dvh * var(--cover-ratio,1.415)));justify-self:center;
+}
+.postcard-dialog{
+ width:min(1000px,calc(100vw - 64px));max-height:78dvh;
+ padding:56px clamp(20px,3vw,40px) clamp(20px,3vw,40px);
+}
+.postcard-scene{
+ width:min(100%,calc(54dvh * var(--postcard-ratio,1.415)));justify-self:center;
+}
+.shelf-dialog-close,.postcard-close{
+ position:absolute;top:12px;right:12px;z-index:5;float:none;margin:0;
+ width:36px;height:36px;display:grid;place-items:center;
+ border:1px solid var(--line,#ccc7bc);border-radius:50%;
+ background:var(--paper,#f5f3ee);color:var(--ink,#191a18);
+ font:400 24px/1 Arial,sans-serif;
+ transition:background .25s,color .25s,border-color .25s;
+}
+.shelf-dialog-close:hover,.postcard-close:hover,
+.shelf-dialog-close:focus-visible,.postcard-close:focus-visible{
+ background:var(--accent,#e34522);border-color:var(--accent,#e34522);color:white;
+}
+@media(max-width:700px){
+ .shelf-dialog-panel,.postcard-dialog{width:calc(100vw - 28px);max-height:80dvh;padding:52px 18px 18px}
+ .shelf-dialog-panel{grid-template-columns:1fr;gap:16px}
+ .shelf-book-scene,.postcard-scene{width:min(100%,calc(40dvh * var(--cover-ratio,1.415)))}
+ .postcard-scene{width:min(100%,calc(40dvh * var(--postcard-ratio,1.415)))}
+}
+@media(prefers-reduced-motion:reduce){.shelf-dialog-close,.postcard-close{transition:none}}
+
+.shelf-dialog-panel{display:block;max-height:min(78dvh,calc(100dvh - 168px));overflow:visible}
+.shelf-dialog-content{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);
+ align-items:center;gap:clamp(20px,3vw,42px);max-height:calc(min(78dvh,100dvh - 168px) - 96px);overflow:auto}
+.postcard-dialog{max-height:min(78dvh,calc(100dvh - 168px));overflow:hidden}
+.postcard-layout{max-height:calc(min(78dvh,100dvh - 168px) - 96px);overflow:auto}
+@media(max-width:700px){
+ .shelf-dialog-panel,.postcard-dialog{max-height:min(80dvh,calc(100dvh - 128px))}
+ .shelf-dialog-content,.postcard-layout{max-height:calc(min(80dvh,100dvh - 128px) - 70px)}
+ .shelf-dialog-content{grid-template-columns:1fr;gap:16px}
+}

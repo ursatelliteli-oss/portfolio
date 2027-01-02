@@ -35,6 +35,17 @@
   dog.setAttribute('aria-hidden', 'true');
   dog.innerHTML = '<svg viewBox="0 0 32 32" shape-rendering="crispEdges" focusable="false">' + sit + walk + '</svg>';
   document.body.append(dog);
+  const arrow = document.createElement('div');
+  arrow.className = 'pixel-pointer';
+  arrow.setAttribute('aria-hidden', 'true');
+  arrow.innerHTML = '<svg viewBox="0 0 18 22" focusable="false"><path d="M1 1L2 17L6.5 13.2L10 20L13.5 18.2L10 11.2L16 10Z" stroke="#fff8e8" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  document.body.append(arrow);
+  const modalStack = [];
+  function placeCursor() {
+    const host = modalStack[modalStack.length - 1] || document.body;
+    host.append(trail, dog, arrow);
+  }
+
 
   const trail = document.createElement('div');
   trail.className = 'dog-trail';
@@ -45,6 +56,21 @@
     return pixel;
   });
   document.body.append(trail);
+  // Keep the pointer above native modal dialogs, which occupy the top layer.
+  const modalObserver = new MutationObserver(records => {
+    let changed = false;
+    for (const record of records) {
+      const dialog = record.target;
+      if (!(dialog instanceof HTMLDialogElement)) continue;
+      const old = modalStack.indexOf(dialog);
+      if (old >= 0) modalStack.splice(old, 1);
+      if (dialog.open) modalStack.push(dialog);
+      changed = true;
+    }
+    if (changed) placeCursor();
+  });
+  modalObserver.observe(document.body, {subtree:true, attributes:true, attributeFilter:['open']});
+
   let samples = [], last = null, frame = 0, stop = 0;
   function draw(now) {
     frame = 0;
@@ -61,8 +87,13 @@
   function move(e) {
     if (e.pointerType !== 'mouse') return;
     const x = e.clientX, y = e.clientY, now = performance.now();
+    document.documentElement.classList.add('has-pixel-cursor');
+    arrow.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+    arrow.classList.add('is-visible');
+    const target = e.target instanceof Element ? e.target : null;
+    arrow.classList.toggle('is-action', !!target?.closest('a,button,summary,[role="button"],input,select,textarea'));
     dog.classList.add('is-visible');
-    dog.style.transform = 'translate3d(' + (x + 10) + 'px,' + (y + 6) + 'px,0)';
+    dog.style.transform = 'translate3d(' + (x + 2) + 'px,' + (y - 5) + 'px,0)';
     if (last) {
       const dx = x - last.x, dy = y - last.y, distance = Math.hypot(dx, dy);
       if (distance > 2) {
@@ -86,6 +117,8 @@
   function hide() {
     clearTimeout(stop); cancelAnimationFrame(frame); frame = 0;
     last = null; samples = [];
+    document.documentElement.classList.remove('has-pixel-cursor');
+    arrow.classList.remove('is-visible', 'is-action');
     dog.classList.remove('is-visible', 'is-walking');
     pool.forEach(pixel => { pixel.style.opacity = '0'; });
   }

@@ -99,7 +99,9 @@
       const enter=document.createElement('a');enter.href=item.href;enter.className='shelf-dialog-link';
       enter.append(bi('span','','View project details','查看项目详情'));
       const arrow=document.createElement('span');arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');enter.append(arrow);
-      info.append(category,title,description,enter);panel.append(scene,info,close);dialog.replaceChildren(panel);
+      info.append(category,title,description,enter);
+      const content=document.createElement('div');content.className='shelf-dialog-content';
+      content.append(scene,info);panel.append(content,close);dialog.replaceChildren(panel);
       const start=sourceRect||trigger.getBoundingClientRect();
       dialog.showModal();close.focus({preventScroll:true});
       document.body.classList.add('book-dialog-open');

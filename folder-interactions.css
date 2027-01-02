@@ -193,3 +193,67 @@ html[lang^="zh"] .works .work-view-switch .work-view-button{
  .works .work-view-switch:after,.works.books-ready.list-mode .case-body h3,
  .works.books-ready.list-mode .case-body:after{transition:none!important}
 }
+
+/* The track has one flat surface and a rounded outline in both states. */
+.works .work-view-switch{
+ --rest-position:0;--rail-position:var(--drag-position,var(--rest-position));
+ background:transparent!important;border:1px solid #c9c5bc!important;
+ border-radius:999px!important;overflow:hidden;touch-action:pan-y;
+}
+.works .work-view-switch:has(.work-view-button:last-child[aria-pressed="true"]){--rest-position:1}
+.works .work-view-switch:before{
+ content:""!important;position:absolute;inset:0;z-index:0;border:2px solid var(--accent,#e34522);
+ border-radius:999px;background:none!important;pointer-events:none;
+ clip-path:inset(0 calc((1 - var(--rail-position)) * (100% - var(--thumb-size) - 2 * var(--rail-inset))) 0 0 round 999px);
+ transition:clip-path .5s cubic-bezier(.22,.7,.2,1);
+}
+.works .work-view-switch:after,
+.works .work-view-switch:has(.work-view-button:last-child[aria-pressed="true"]):after{
+ content:"";position:absolute;left:var(--rail-inset);top:50%;width:var(--thumb-size);height:var(--thumb-size);
+ border-radius:50%;background:var(--accent,#e34522);box-shadow:none;pointer-events:none;
+ transform:translateX(calc(var(--rail-position) * (var(--rail-width) - var(--thumb-size) - 2 * var(--rail-inset) - 2px))) translateY(-50%);
+ transition:transform .5s cubic-bezier(.22,.7,.2,1);
+}
+.works .work-view-switch.is-dragging:before,.works .work-view-switch.is-dragging:after{transition:none}
+.works .work-view-switch.is-dragging,.works .work-view-switch.is-dragging .work-view-button{cursor:grabbing;user-select:none}
+.works .work-view-switch .work-view-button:focus-visible{outline-offset:-4px}
+/* Postcards emerge below their own folder, with a narrow paper edge. */
+.works .folder-tabs:has(.folder-fan.is-visible){margin-bottom:calc(var(--preview-space,120px) + 12px)}
+.folder-preview-layer{z-index:1}
+.works .folder-preview-layer .folder-fan{height:auto;top:auto;bottom:auto}
+.works .folder-preview-layer .folder-fan .fan-postcard{
+ top:0;bottom:auto;display:block;padding:4px;background:#fff;
+ box-shadow:0 4px 10px #191a1826;transform:translateY(-45%) rotate(0);
+}
+.works .folder-preview-layer .folder-fan.is-visible .fan-postcard{
+ transform:translateY(calc(var(--fan-i) * 3px)) rotate(calc((var(--fan-i) - 1) * 6deg));
+}
+.works .folder-preview-layer .fan-postcard img{display:block;width:100%;aspect-ratio:1.55;object-fit:cover}
+.works .folder-preview-layer .fan-postcard>span{display:none}
+.works.books-ready.list-mode .case-body{padding-left:24px!important}
+.works.books-ready.list-mode .case-body:after{right:20px}
+/* Interaction uses the same height and tab profile as Research. */
+.works .folder-tabs .folder-holder[data-category="interaction"]{top:0; height:calc(100% + 24px);--stack:4}
+.works .folder-tabs .folder-holder[data-category="research"] .folder-tab:before,
+.works .folder-tabs .folder-holder[data-category="interaction"] .folder-tab:before{
+ clip-path:polygon(0 0,44% 0,48% 20%,100% 20%,100% 100%,0 100%);
+}
+@media(max-width:760px){
+ .works .folder-tabs .folder-holder[data-category="interaction"]{height:calc(100% + 16px)}
+ .works.books-ready.list-mode .case-body{padding-left:16px!important}
+ .works.books-ready.list-mode .case-body:after{right:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .works .work-view-switch:before,.works .work-view-switch:after{transition:none!important}
+}
+
+/* Clear the older per-button SVG artwork in every language and state. */
+.works .work-view-switch .work-view-button[aria-pressed],
+.works .work-view-switch .work-view-button:first-child[aria-pressed],
+.works .work-view-switch .work-view-button:last-child[aria-pressed],
+html[lang] .works .work-view-switch .work-view-button[aria-pressed]{
+ background:transparent!important;background-image:none!important;box-shadow:none!important;
+ color:#62605a!important;
+}
+.works .work-view-switch .work-view-button[aria-pressed="true"],
+html[lang] .works .work-view-switch .work-view-button[aria-pressed="true"]{color:#252520!important}

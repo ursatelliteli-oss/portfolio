@@ -324,3 +324,5 @@ html[lang] .works .work-view-switch .work-view-button[aria-pressed]{
 .works .work-view-switch .work-view-button[aria-pressed]{transition:color .5s ease}
 .works .work-view-switch.is-dragging .work-view-button[aria-pressed]{transition:none}
 @media(prefers-reduced-motion:reduce){.works .work-view-switch .work-view-button[aria-pressed]{transition:none}}
+
+.works .work-view-switch.is-dragging:before,.works .work-view-switch.is-dragging:after{transition:none!important}

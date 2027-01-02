@@ -247,26 +247,38 @@
       let portraitIndex=0,portraitTimer=0,portraitVisible=false,portraitPaused=false;
       const portraitMotion=matchMedia('(prefers-reduced-motion: reduce)');
       let portraitAnimations=[];
+      let portraitTransition=0;
       function setPortrait(index){
-        const previous=portraitIndex;
+        const previous=portraitIndex,token=++portraitTransition;
         portraitAnimations.forEach(a=>a.cancel());portraitAnimations=[];
-        portraitIndex=index;portraitStack.classList.toggle('is-flipped',index===1);
+        const incoming=portraits.find(b=>Number(b.dataset.portrait)===index);
+        const outgoing=portraits.find(b=>Number(b.dataset.portrait)===previous);
+        portraitIndex=index;
         portraits.forEach(b=>{
           const active=Number(b.dataset.portrait)===index;
           b.classList.toggle('is-active',active);
+          b.classList.remove('is-leaving');
           b.tabIndex=active?0:-1;b.setAttribute('aria-hidden',String(!active));
         });
-        if(previous!==index&&!portraitMotion.matches){
-          const incoming=portraits.find(b=>Number(b.dataset.portrait)===index);
-          const outgoing=portraits.find(b=>Number(b.dataset.portrait)===previous);
-          if(incoming?.animate&&outgoing?.animate){
-            portraitAnimations=[
-              incoming.animate([{transform:'translateX(22%) rotateY(75deg)',opacity:.8},{transform:'translateX(0) rotateY(0)',opacity:1}],{duration:1050,easing:'cubic-bezier(.22,.7,.18,1)'}),
-              outgoing.animate([{transform:'translateX(0) rotateY(0)'},{transform:'translateX(-22%) rotateY(-75deg)',offset:.65},{transform:'translate(9px,9px) rotate(3deg)'}],{duration:1050,easing:'cubic-bezier(.22,.7,.18,1)'})
-            ];
-            portraitAnimations.forEach(a=>a.finished.catch(()=>{}));
-          }
-        }
+        portraitStack.classList.toggle('is-flipped',index===1);
+        if(previous===index||portraitMotion.matches||!incoming?.animate||!outgoing?.animate)return;
+        outgoing.classList.add('is-leaving');
+        const easing='cubic-bezier(.22,.7,.2,1)';
+        portraitAnimations=[
+          incoming.animate([
+            {transform:'perspective(900px) translate(12px,10px) rotateY(12deg) rotate(3deg) scale(.98)',opacity:1},
+            {transform:'perspective(900px) translate(0,0) rotateY(0) rotate(0) scale(1)',opacity:1}
+          ],{duration:850,easing,fill:'both'}),
+          outgoing.animate([
+            {transform:'perspective(900px) translate(0,0) rotateY(0) rotate(0)',opacity:1},
+            {transform:'perspective(900px) translate(-14px,-2px) rotateY(-12deg) rotate(-4deg)',opacity:0}
+          ],{duration:760,easing,fill:'both'})
+        ];
+        Promise.allSettled(portraitAnimations.map(a=>a.finished)).then(()=>{
+          if(token!==portraitTransition)return;
+          outgoing.classList.remove('is-leaving');
+          portraitAnimations.forEach(a=>a.cancel());portraitAnimations=[];
+        });
       }
       function schedulePortrait(){
         clearTimeout(portraitTimer);
@@ -412,25 +424,15 @@
     const filters=works.querySelector('.filters');filters.classList.add('folder-tabs');
     const results=document.createElement('div');results.className='folder-results';results.hidden=true;
     filters.after(results);
-    const previewLayer=document.createElement('div');
-    previewLayer.className='folder-preview-layer';previewLayer.setAttribute('aria-hidden','true');
-    filters.append(previewLayer);
     let previewOwner=null;
     function hidePreview(owner){
       if(owner && previewOwner!==owner)return;
-      previewOwner=null;previewLayer.replaceChildren();
+      previewOwner?.querySelector('.folder-fan')?.classList.remove('is-visible');
+      previewOwner=null;
     }
     function showPreview(holder,fan){
       if(listMode || holder.classList.contains('is-open'))return;
-      const root=filters.getBoundingClientRect(),box=holder.getBoundingClientRect();
-      previewOwner=holder;
-      const width=Math.min(box.width*.70,520);
-      filters.style.setProperty('--preview-space',Math.ceil(width*.46/1.55+30)+'px');
-      Object.assign(fan.style,{
-        left:(box.left-root.left+box.width*.14)+'px',
-        top:(root.height-3)+'px',bottom:'auto',width:width+'px'
-      });
-      fan.classList.remove('is-visible');previewLayer.replaceChildren(fan);
+      hidePreview();previewOwner=holder;
       requestAnimationFrame(()=>{if(previewOwner===holder)fan.classList.add('is-visible');});
     }
     window.addEventListener('resize',()=>hidePreview(),{passive:true});

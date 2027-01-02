@@ -257,3 +257,70 @@ html[lang] .works .work-view-switch .work-view-button[aria-pressed]{
 }
 .works .work-view-switch .work-view-button[aria-pressed="true"],
 html[lang] .works .work-view-switch .work-view-button[aria-pressed="true"]{color:#252520!important}
+
+/* Postcards sit behind the active folder's upper edge. */
+.works .folder-tabs:has(.folder-fan.is-visible){margin-bottom:18px}
+.works .folder-tabs .folder-holder .folder-fan{
+ position:absolute;z-index:0;left:14%;bottom:calc(100% - 12px);top:auto;
+ width:70%;height:clamp(76px,9vw,132px);display:block;pointer-events:none;
+}
+.works .folder-tabs .folder-holder .folder-tab{z-index:2}
+.works .folder-tabs .folder-holder .folder-fan .fan-postcard{
+ top:auto;bottom:0;padding:4px;background:#fff;opacity:0;
+ transform:translateY(65%) rotate(0);box-shadow:0 3px 9px #191a1826;
+ transition:transform .55s cubic-bezier(.22,.65,.2,1),opacity .25s ease;
+}
+.works .folder-tabs .folder-holder .folder-fan.is-visible .fan-postcard{
+ opacity:1;transform:translateY(calc(var(--fan-i) * -3px)) rotate(calc((var(--fan-i) - 1) * 8deg));
+ transition-delay:calc(var(--fan-i) * 35ms);
+}
+.works .folder-tabs .folder-holder .folder-fan .fan-postcard img{
+ width:100%;height:auto;aspect-ratio:1.55;object-fit:cover;transform:none!important;opacity:1;
+}
+/* Solid white and orange surfaces travel with the thumb. */
+.works .work-view-switch{background:#fff!important;border:1px solid #d5d1c9!important}
+.works .work-view-switch:before{
+ inset:0;border:0;background:var(--accent,#e34522)!important;
+ clip-path:inset(0 calc((1 - var(--rail-position)) * 100%) 0 0 round 999px);
+}
+.works .work-view-switch:after,
+.works .work-view-switch:has(.work-view-button:last-child[aria-pressed="true"]):after{
+ background:color-mix(in srgb,var(--accent,#e34522) calc((1 - var(--rail-position)) * 100%),white);
+ transition:transform .5s cubic-bezier(.22,.7,.2,1),background-color .5s ease;
+}
+.works .work-view-switch .work-view-button[aria-pressed],
+html[lang] .works .work-view-switch .work-view-button[aria-pressed]{
+ color:color-mix(in srgb,#252520 calc((1 - var(--rail-position)) * 100%),white)!important;
+}
+.works .work-view-switch.is-dragging:after{transition:none}
+@media(prefers-reduced-motion:reduce){
+ .works .folder-tabs .folder-holder .folder-fan .fan-postcard,
+ .works .work-view-switch:before,.works .work-view-switch:after{transition:none!important}
+}
+/* Independent layers keep the portraits from intersecting. */
+.summary-profile .portrait-stack{
+ position:relative!important;aspect-ratio:.78;padding:0 12px 12px 0!important;
+ perspective:none!important;transform-style:flat!important;
+}
+.portrait-stack .portrait-front,.portrait-stack .portrait-back,
+.portrait-stack.is-flipped .portrait-front,.portrait-stack.is-flipped .portrait-back{
+ position:absolute!important;inset:0 auto auto 0!important;width:calc(100% - 12px)!important;
+ height:auto!important;aspect-ratio:.78;transform:translate(9px,9px) rotate(3deg);
+ transform-style:flat!important;backface-visibility:visible!important;
+ z-index:1;pointer-events:none;transition:none!important;overflow:hidden;
+}
+.portrait-stack button.is-active,.portrait-stack.is-flipped button.is-active{
+ transform:translate(0,0) rotate(0);z-index:3;pointer-events:auto;
+}
+.portrait-stack button.is-leaving,.portrait-stack.is-flipped button.is-leaving{
+ z-index:2;pointer-events:none;
+}
+@media(max-width:640px){
+ .summary-profile .portrait-stack{aspect-ratio:.78;width:84px;padding:0 7px 7px 0!important}
+ .portrait-stack .portrait-front,.portrait-stack .portrait-back,
+ .portrait-stack.is-flipped .portrait-front,.portrait-stack.is-flipped .portrait-back{width:calc(100% - 7px)!important}
+}
+
+.works .work-view-switch .work-view-button[aria-pressed]{transition:color .5s ease}
+.works .work-view-switch.is-dragging .work-view-button[aria-pressed]{transition:none}
+@media(prefers-reduced-motion:reduce){.works .work-view-switch .work-view-button[aria-pressed]{transition:none}}

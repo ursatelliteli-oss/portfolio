@@ -1,5 +1,18 @@
-.pointer-noise{position:fixed;inset:0;z-index:100;pointer-events:none}
-@media(prefers-reduced-motion:reduce),(pointer:coarse){.pointer-noise{display:none}}
+.pixel-chick{
+ position:fixed;left:0;top:0;width:34px;height:34px;z-index:110;
+ pointer-events:none;visibility:hidden;contain:layout style;will-change:transform;
+}
+.pixel-chick.is-visible{visibility:visible}
+.pixel-chick svg{display:block;width:100%;height:100%;overflow:visible;image-rendering:pixelated}
+.pixel-chick.faces-left svg{transform:scaleX(-1)}
+.pixel-chick .chick-body,.pixel-chick .chick-leg{transform-box:fill-box;transform-origin:center bottom}
+.pixel-chick.is-running .chick-body{animation:chick-bob .22s steps(2,end) infinite}
+.pixel-chick.is-running .chick-leg-a{animation:chick-step-a .22s steps(2,end) infinite}
+.pixel-chick.is-running .chick-leg-b{animation:chick-step-b .22s steps(2,end) infinite}
+@keyframes chick-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes chick-step-a{0%,100%{transform:translateX(-2px)}50%{transform:translateX(2px)}}
+@keyframes chick-step-b{0%,100%{transform:translateX(2px)}50%{transform:translateX(-2px)}}
+@media(prefers-reduced-motion:reduce),(pointer:coarse){.pixel-chick{display:none}}
 @media(min-width:901px){
  .cv-page .cv-section>div:first-child{position:sticky;top:24px;align-self:start}
  .cv-current-section{
